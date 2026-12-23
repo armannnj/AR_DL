@@ -1,0 +1,193 @@
+<Window x:Class="AR_DL.Views.AddDownloadWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="افزودن دانلود جدید — AR_DL"
+        Width="740" Height="680"
+        MinWidth="660" MinHeight="600"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Style="{StaticResource AppWindowStyle}">
+    <Grid Margin="20" FlowDirection="RightToLeft">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource PrimaryAccentGradient}" Margin="0,0,12,0">
+                    <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="افزودن لینک دانلود جدید" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="پشتیبانی از موتور چندکانکشنه هوشمند، تجمیع چند اینترنت و بررسی SHA-256"
+                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Scrollable Form -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <StackPanel>
+
+                <!-- URL & Probe Card -->
+                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="آدرس فایل (URL)" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}"
+                                     FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}"
+                                     FontSize="12.5" Height="38"/>
+                            <Button Grid.Column="1" Content="بررسی لینک" Command="{Binding ProbeUrlCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <Border Background="#1438BDF8" BorderBrush="#3338BDF8" BorderThickness="1"
+                                CornerRadius="8" Padding="10,7" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding ProbeSummary}" FontSize="12" Foreground="#BAE6FD" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="210"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="نام فایل نهایی" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
+                                         FontFamily="{StaticResource MonoFontFamily}" FontSize="12.5" Height="38"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="صف دانلود" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding AvailableQueues}" SelectedItem="{Binding SelectedQueue}" Height="38"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Paths Card (Final Save + Temp Assembly) -->
+                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="مسیر ذخیره نهایی و پوشه سرهم‌بندی قطعات" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="محل ذخیره فایل نهایی (Download Folder)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SaveDirectory}" FlowDirection="LeftToRight"
+                                     FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
+                            <Button Grid.Column="1" Content="انتخاب پوشه" Command="{Binding BrowseSaveDirectoryCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="محل موقت دانلود و سرهم‌بندی قطعات (Temp &amp; Assembly)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding TempDirectory}" FlowDirection="LeftToRight"
+                                     FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
+                            <Button Grid.Column="1" Content="انتخاب پوشه" Command="{Binding BrowseTempDirectoryCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Multi-Connection & Multi-Network Bonding Card -->
+                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="موتور چندکانکشنه و تجمیع شبکه‌ها" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,10"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="تعداد کانکشن دانلود" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding ConnectionModes}"
+                                          SelectedValue="{Binding SelectedConnectionMode}"
+                                          SelectedValuePath="Value"
+                                          DisplayMemberPath="Label" Height="36"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="حالت تجمیع شبکه (Multi-Network)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding NetworkModes}"
+                                          SelectedValue="{Binding SelectedNetworkMode}"
+                                          SelectedValuePath="Value"
+                                          DisplayMemberPath="Label" Height="36"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Manual NIC picker (visible in Manual mode) -->
+                        <Border Visibility="{Binding IsManualNetworkSelection, Converter={StaticResource BoolToVis}}"
+                                Background="#0E1525" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Text="انتخاب کارت‌های شبکه فعال برای تقسیم قطعات:" FontSize="12"
+                                           Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,6"/>
+                                <ItemsControl ItemsSource="{Binding Adapters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding LocalIpAddress}" FlowDirection="LeftToRight"
+                                                               Foreground="{StaticResource AccentCyanBrush}" FontSize="12" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding FriendlyType}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Integrity & Optional SHA-256 -->
+                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="سلامت فایل و هدرهای اختیاری" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,8"/>
+                        <TextBlock Text="مقدار SHA-256 مورد انتظار (اختیاری — برای تطبیق خودکار پس از سرهم‌بندی)"
+                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding ExpectedSha256}" FlowDirection="LeftToRight"
+                                 FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Referer (اختیاری)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding Referer}" FlowDirection="LeftToRight"
+                                 FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button Content="شروع سریع دانلود" Command="{Binding StartNowCommand}"
+                        Style="{StaticResource PrimaryAccentButton}" MinWidth="140" Height="40" Margin="0,0,10,0"/>
+                <Button Content="افزودن به صف" Command="{Binding AddToQueueCommand}"
+                        Style="{StaticResource SecondaryButton}" MinWidth="115" Height="40"/>
+            </StackPanel>
+            <Button Content="انصراف" Command="{Binding CancelCommand}"
+                    Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" MinWidth="90" Height="40"/>
+        </Grid>
+    </Grid>
+</Window>

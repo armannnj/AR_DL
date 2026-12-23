@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AR_DL Download Manager Integration",
+  "short_name": "AR_DL",
+  "version": "1.0.0",
+  "description": "اتصال مستقیم Chrome/Edge به موتور پرسرعت چندکانکشنه و تجمیع اینترنت AR_DL — رهگیری خودکار دانلودها و گزینه کلیک‌راست Download with AR_DL",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "downloads",
+    "contextMenus",
+    "cookies",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "AR_DL Download Manager",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

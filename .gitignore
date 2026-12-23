@@ -1,0 +1,31 @@
+# Build artifacts
+bin/
+obj/
+dist/
+Release/
+Debug/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# Visual Studio & Rider
+.vs/
+.idea/
+*.vsidx
+*.DotSettings.user
+
+# Logs, Temp & Local DBs
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.part
+*.assembling
+Temp/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

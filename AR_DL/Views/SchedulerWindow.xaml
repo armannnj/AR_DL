@@ -1,0 +1,99 @@
+<Window x:Class="AR_DL.Views.SchedulerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="زمان‌بندی و مدیریت صف‌ها — AR_DL"
+        Width="680" Height="480"
+        MinWidth="600" MinHeight="430"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource AppWindowStyle}">
+    <Grid Margin="20" FlowDirection="RightToLeft">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+            <Border Width="36" Height="36" CornerRadius="10" Background="#246366F1" Margin="0,0,12,0">
+                <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFontFamily}" FontSize="17"
+                           Foreground="{StaticResource AccentIndigoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="زمان‌بندی هوشمند و مدیریت صف‌های دانلود" FontSize="16.5" FontWeight="Bold"/>
+                <TextBlock Text="تنظیم ساعات شروع/توقف خودکار و تعداد دانلود همزمان هر صف" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Queue list + editor -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="8">
+                <ListBox ItemsSource="{Binding Queues}" SelectedItem="{Binding SelectedQueue}"
+                         Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="10,8" CornerRadius="8">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding StartTime, StringFormat=بازه: {0}}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Border Grid.Column="2" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18" DataContext="{Binding SelectedQueue}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="حداکثر دانلود همزمان در این صف (1 تا 10)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding MaxConcurrentDownloads}" FlowDirection="LeftToRight" Width="120" HorizontalAlignment="Left" Height="36" Margin="0,0,0,14"/>
+
+                    <CheckBox Content="فعال‌سازی زمان‌بندی خودکار برای این صف" IsChecked="{Binding IsScheduleEnabled}" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="ساعت شروع (HH:mm)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding StartTime}" FlowDirection="LeftToRight" Height="36"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="ساعت توقف (HH:mm)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding StopTime}" FlowDirection="LeftToRight" Height="36"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox Content="توقف خودکار دانلودهای فعال در پایان زمان‌بندی" IsChecked="{Binding StopAllOnScheduleEnd}" Margin="0,0,0,16"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="آغاز صف همین الان"
+                                Command="{Binding DataContext.StartSelectedQueueCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Style="{StaticResource PrimaryAccentButton}" Height="36" Margin="0,0,8,0"/>
+                        <Button Content="توقف صف"
+                                Command="{Binding DataContext.StopSelectedQueueCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Style="{StaticResource SecondaryButton}" Height="36"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
+            <Button Content="ذخیره تغییرات" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryAccentButton}" MinWidth="130" Height="38" Margin="0,0,10,0"/>
+            <Button Content="بستن" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" MinWidth="90" Height="38"/>
+        </StackPanel>
+    </Grid>
+</Window>

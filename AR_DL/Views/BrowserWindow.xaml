@@ -1,0 +1,341 @@
+<Window x:Class="AR_DL.Views.BrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AR_DL Browser"
+        Width="1300" Height="830"
+        MinWidth="940" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Style="{StaticResource AppWindowStyle}"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <!-- Full Left-to-Right professional browser layout (Chrome / Edge ergonomics) -->
+    <Border x:Name="RootChromeBorder" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+            Background="{StaticResource BgCanvasBrush}" FlowDirection="LeftToRight">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="28"/>
+            </Grid.RowDefinitions>
+
+            <!-- ==================== ROW 0: Chrome/Edge-Style Tab Strip + Window Controls ==================== -->
+            <Border Grid.Row="0" Background="#0A0F1A" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="8,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Compact Brand Emblem (Top-Left) -->
+                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="7"
+                            Background="{StaticResource PrimaryAccentGradient}" VerticalAlignment="Center" Margin="2,0,10,0"
+                            ToolTip="مرورگر داخلی AR_DL">
+                        <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFontFamily}" FontSize="13" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Scrollable Tabs Strip (Left-to-Right) -->
+                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Bottom" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <ItemsControl x:Name="TabsItemsControl">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="TabBorder" CornerRadius="9,9,0,0" Margin="0,4,3,0" Padding="10,6"
+                                                Width="195" Cursor="Hand"
+                                                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1,1,1,0"
+                                                MouseLeftButtonDown="OnTabHeaderClick" MouseDown="OnTabHeaderMiddleClick"
+                                                ToolTip="{Binding Title}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#0E1525"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="Background" Value="#162135"/>
+                                                            <Setter Property="BorderBrush" Value="#38BDF8"/>
+                                                        </DataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsActive}" Value="False"/>
+                                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Background" Value="#131C2E"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Real Site Favicon or Loading Indicator -->
+                                                <Grid Grid.Column="0" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <Image Source="{Binding Favicon}" Width="15" Height="15"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                                           Visibility="{Binding HasFavicon, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Visibility="{Binding HasFavicon, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#38BDF8"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#F59E0B"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="11.5"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+
+                                                <Button Grid.Column="2" Content="&#xE711;" Click="OnCloseTabButtonClick" Tag="{Binding}"
+                                                        Style="{StaticResource IconGhostButton}" FontSize="9"
+                                                        Width="18" Height="18" Margin="6,0,0,0"
+                                                        ToolTip="Close Tab (Ctrl+W)"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- New Tab (+) Button -->
+                            <Button Content="&#xE710;" Click="OnNewTabClick" ToolTip="New Tab (Ctrl+T)"
+                                    Style="{StaticResource IconGhostButton}" FontSize="12.5"
+                                    Width="28" Height="28" Margin="3,6,6,3"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Switch to Main Downloader Button -->
+                    <Button Grid.Column="2" Click="OnShowMainDownloaderClick" Style="{StaticResource SecondaryButton}"
+                            Height="28" Padding="10,2" Margin="6,0,8,0" VerticalAlignment="Center"
+                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="نمایش پنجره اصلی لیست دانلودها">
+                        <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft">
+                            <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFontFamily}" FontSize="11.5"
+                                       Foreground="{StaticResource AccentEmeraldBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="DownloadsBadgeText" Text="لیست دانلودها" FontSize="11.5" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Top-Right Standard Windows Controls -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Content="&#xE921;" Style="{StaticResource WindowChromeButton}" Click="OnMinimizeClick" ToolTip="Minimize"/>
+                        <Button x:Name="MaxRestoreBtn" Content="&#xE922;" Style="{StaticResource WindowChromeButton}" Click="OnMaxRestoreClick" ToolTip="Maximize"/>
+                        <Button Content="&#xE8BB;" Style="{StaticResource WindowCloseButton}" Click="OnCloseWindowClick" ToolTip="Close"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== ROW 1: Chrome-Style Navigation + Pill Omnibox + AR_DL Tools ==================== -->
+            <Border Grid.Row="1" Background="#162135" BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="0,0,0,1" Padding="10,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Standard Browser Navigation Buttons -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Button x:Name="BackBtn" Content="&#xE72B;" Click="OnBackClick" ToolTip="Back (Alt+Left)"
+                                Style="{StaticResource IconGhostButton}" FontSize="14" Width="32" Height="32" Margin="0,0,2,0"/>
+                        <Button x:Name="ForwardBtn" Content="&#xE72A;" Click="OnForwardClick" ToolTip="Forward (Alt+Right)"
+                                Style="{StaticResource IconGhostButton}" FontSize="14" Width="32" Height="32" Margin="0,0,2,0"/>
+                        <Button x:Name="ReloadStopBtn" Content="&#xE72C;" Click="OnReloadOrStopClick" ToolTip="Reload (F5 / Ctrl+R)"
+                                Style="{StaticResource IconGhostButton}" FontSize="14" Width="32" Height="32" Margin="0,0,2,0"/>
+                        <Button Content="&#xE80F;" Click="OnHomeClick" ToolTip="Home (Google)"
+                                Style="{StaticResource IconGhostButton}" FontSize="14" Width="32" Height="32"/>
+                    </StackPanel>
+
+                    <!-- Center: Sleek Rounded Pill Omnibox (Single-Click Selects Entire URL!) -->
+                    <Border x:Name="OmniboxBorder" Grid.Column="1" Background="#0C1220"
+                            BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"
+                            CornerRadius="17" Height="34" Margin="0,0,10,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- HTTPS Lock Badge -->
+                            <TextBlock x:Name="HttpsLockIcon" Grid.Column="0" Text="&#xE72E;"
+                                       FontFamily="{StaticResource IconFontFamily}" FontSize="12.5"
+                                       Foreground="{StaticResource AccentEmeraldBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       ToolTip="Secure HTTPS Connection"/>
+
+                            <!-- URL / Search Omnibox -->
+                            <TextBox x:Name="AddressBox" Grid.Column="1"
+                                     Background="Transparent" BorderThickness="0"
+                                     MinHeight="0" Height="32"
+                                     Foreground="{StaticResource TextPrimaryBrush}"
+                                     FontFamily="{StaticResource MonoFontFamily}" FontSize="12.5"
+                                     Padding="2,2" VerticalContentAlignment="Center"
+                                     PreviewMouseLeftButtonDown="OnAddressBoxPreviewMouseDown"
+                                     GotKeyboardFocus="OnAddressBoxGotFocus"
+                                     LostKeyboardFocus="OnAddressBoxLostFocus"
+                                     KeyDown="OnAddressBoxKeyDown"/>
+
+                            <!-- Right Inside Omnibox: Copy URL + Bookmark Star -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,6,0">
+                                <Button Content="&#xE8C8;" Click="OnCopyUrlClick" ToolTip="Copy URL"
+                                        Style="{StaticResource IconGhostButton}" FontSize="12.5" Width="26" Height="26" Margin="0,0,2,0"/>
+                                <Button x:Name="BookmarkStarBtn" Content="&#xE734;" Click="OnToggleBookmarkClick"
+                                        Style="{StaticResource IconGhostButton}" FontSize="13.5" Width="26" Height="26"
+                                        ToolTip="Bookmark this page (Ctrl+D)"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Right: AR_DL Integration Chips + Link Sniffer + Browser Tools -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#1610B981" BorderBrush="#3310B981" BorderThickness="1" CornerRadius="16"
+                                Padding="9,4" Margin="0,0,6,0" FlowDirection="RightToLeft">
+                            <CheckBox x:Name="AutoInterceptCheckBox" IsChecked="True" Content="رهگیری خودکار AR_DL"
+                                      FontSize="11.5" Foreground="#6EE7B7"
+                                      ToolTip="تمام دانلودهای این مرورگر بدون نیاز به افزونه مستقیم به موتور پرسرعت AR_DL منتقل می‌شوند"/>
+                        </Border>
+
+                        <Border Background="#1638BDF8" BorderBrush="#3338BDF8" BorderThickness="1" CornerRadius="16"
+                                Padding="9,4" Margin="0,0,6,0" FlowDirection="RightToLeft">
+                            <CheckBox x:Name="InstantStartCheckBox" IsChecked="False" Content="شروع فوری"
+                                      FontSize="11.5" Foreground="#BAE6FD"
+                                      ToolTip="در صورت فعال بودن، بدون پنجره تأیید بلافاصله دانلود آغاز می‌شود"/>
+                        </Border>
+
+                        <Button Click="OnSniffPageLinksClick" Style="{StaticResource PrimaryAccentButton}"
+                                Height="32" Padding="11,0" Margin="0,0,6,0"
+                                ToolTip="استخراج تمامی لینک‌های فایل، ویدیو و صدا از صفحه فعلی">
+                            <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft">
+                                <TextBlock Text="&#xE8B5;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5"
+                                           VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="استخراج لینک‌ها" FontSize="11.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSubtleBrush}" Margin="2,0,6,0"/>
+
+                        <Button Content="&#xE71F;" Click="OnZoomOutClick" ToolTip="Zoom Out (Ctrl+-)"
+                                Style="{StaticResource IconGhostButton}" FontSize="13.5" Width="28" Height="30"/>
+                        <Button x:Name="ZoomResetBtn" Content="100%" Click="OnZoomResetClick" ToolTip="Reset Zoom (Ctrl+0)"
+                                Style="{StaticResource IconGhostButton}" FontFamily="{StaticResource MonoFontFamily}"
+                                FontSize="11" Width="40" Height="30"/>
+                        <Button Content="&#xE8A3;" Click="OnZoomInClick" ToolTip="Zoom In (Ctrl++)"
+                                Style="{StaticResource IconGhostButton}" FontSize="13.5" Width="28" Height="30" Margin="0,0,2,0"/>
+                        <Button Content="&#xE943;" Click="OnDevToolsClick" ToolTip="DevTools (F12)"
+                                Style="{StaticResource IconGhostButton}" FontSize="13.5" Width="30" Height="30"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== ROW 2: Left-Aligned Bookmarks Bar + Loading Progress ==================== -->
+            <Border Grid.Row="2" Background="#101726" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <StackPanel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="10,4">
+                        <ItemsControl x:Name="BookmarksItemsControl">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Click="OnBookmarkClick" Tag="{Binding}"
+                                            Background="Transparent" BorderThickness="0" Padding="9,3" Margin="0,0,4,0"
+                                            Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" Cursor="Hand"
+                                            ToolTip="{Binding Url}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Button.ContextMenu>
+                                            <ContextMenu FlowDirection="RightToLeft">
+                                                <MenuItem Header="باز کردن در تب جدید" Click="OnBookmarkOpenNewTabClick" Tag="{Binding}"/>
+                                                <MenuItem Header="حذف نشانک" Click="OnBookmarkDeleteClick" Tag="{Binding}" Foreground="#FDA4AF"/>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE734;" FontFamily="{StaticResource IconFontFamily}" FontSize="10.5"
+                                                       Foreground="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <ProgressBar x:Name="PageLoadProgress" Height="2" IsIndeterminate="True"
+                                 Background="Transparent" Foreground="{StaticResource AccentCyanBrush}"
+                                 BorderThickness="0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ==================== ROW 3: Chromium WebView2 Viewport ==================== -->
+            <Grid x:Name="WebViewHostGrid" Grid.Row="3" Background="#0B0F17">
+                <TextBlock x:Name="InitStatusOverlay" Text="Initializing Chromium Browser Engine..."
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5"/>
+            </Grid>
+
+            <!-- ==================== ROW 4: Compact Status Strip ==================== -->
+            <Border Grid.Row="4" Background="#0A0F1A" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#2010B981" CornerRadius="5" Padding="8,2" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="AR_DL Engine Active" FontSize="10.5" FontWeight="SemiBold" Foreground="#6EE7B7"/>
+                    </Border>
+
+                    <TextBlock x:Name="BrowserStatusText" Grid.Column="1"
+                               Text="آماده وب‌گردی — روی هر لینک دانلود کلیک کنید تا مستقیم با AR_DL دانلود شود."
+                               FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+
+                    <Button x:Name="OpenInterceptedBtn" Grid.Column="2" Content="مشاهده در دانلود منیجر"
+                            Click="OnShowMainDownloaderClick" Style="{StaticResource SecondaryButton}"
+                            Padding="9,2" FontSize="11" Height="22" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>AR_DL</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="AR_DL" class="logo">
+        <div>
+          <div class="title">AR_DL</div>
+          <div class="subtitle">موتور چندکانکشنه و تجمیع اینترنت</div>
+        </div>
+      </div>
+      <span id="statusPill" class="pill offline">در حال بررسی...</span>
+    </header>
+
+    <div id="telemetryCard" class="card telemetry hidden">
+      <div class="metric">
+        <span class="label">دانلود فعال</span>
+        <strong id="activeDownloads">0</strong>
+      </div>
+      <div class="divider"></div>
+      <div class="metric">
+        <span class="label">شبکه‌های آماده تجمیع</span>
+        <strong id="activeNics">0</strong>
+      </div>
+    </div>
+
+    <div class="card settings">
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-title">رهگیری خودکار دانلودها</div>
+          <div class="toggle-desc">انتقال خودکار لینک‌های دانلود مرورگر به AR_DL</div>
+        </div>
+        <input type="checkbox" id="autoIntercept" checked>
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-title">شروع فوری دانلود</div>
+          <div class="toggle-desc">بدون نمایش پنجره تأیید، بلافاصله دانلود شود</div>
+        </div>
+        <input type="checkbox" id="instantStart">
+      </label>
+    </div>
+
+    <div class="card quick-send">
+      <input type="url" id="manualUrl" dir="ltr" placeholder="https://example.com/file.zip">
+      <button id="sendUrlBtn" class="btn primary">ارسال لینک</button>
+    </div>
+
+    <div class="actions">
+      <button id="extractLinksBtn" class="btn secondary">استخراج همه لینک‌های این صفحه</button>
+      <button id="openAppBtn" class="btn ghost">باز کردن پنجره AR_DL</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
