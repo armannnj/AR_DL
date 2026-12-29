@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="AR_DL/BrowserExtensions/Chrome/icons/icon128.png" alt="AR_DL Logo" width="96" height="96" />
+<img src="AR_DL/Assets/app-logo.png" alt="AR_DL Logo" width="110" height="110" />
 
 # ⚡ AR_DL — Modern Multi-Network Download Engine for Windows
 
@@ -46,6 +46,7 @@ Traditional Windows download managers haven't evolved in decades — they choke 
 | **Pre-Flight Disk Space Guard (Download & Assembly)** | ✅ Pauses safely preserving all `.part` files | ❌ Fails & loses progress |
 | **4-Tier Resilient DNS (OS → Per-NIC UDP → DoH TCP 443)** | ✅ Immune to ISP/VPN DNS failures | ❌ OS DNS only |
 | **Built-in Multi-Tab Chromium Browser + Extensions** | ✅ WebView2 + Chrome/Edge MV3 & Firefox | ⚠️ External extension only |
+| **Multilingual UI (8 Languages) + Auto RTL/LTR** | ✅ First-run picker + live switching (`EN/FA/AR/ZH/ES/RU/DE/FR`) | ⚠️ Restart required / broken RTL |
 
 ---
 
@@ -118,11 +119,15 @@ flowchart TD
 <details open>
 <summary><b>Click to toggle screenshots gallery</b></summary>
 
+| First-Run Language Picker (8 Languages) | Persian RTL Layout |
+| :---: | :---: |
+| <img src="docs/screenshots/language_picker.png" alt="First-Run Language Picker" width="100%" /> | <img src="docs/screenshots/main_rtl.png" alt="Persian RTL Main Window" width="100%" /> |
+
 | Add Download Dialog (Multi-NIC & Separate Temp Path) | Built-in Multi-Tab Chromium Browser |
 | :---: | :---: |
 | <img src="docs/screenshots/add_download.png" alt="Add Download Dialog" width="100%" /> | <img src="docs/screenshots/browser.png" alt="Built-in Browser" width="100%" /> |
 
-| Advanced Settings (Paths, Adaptive Engine, Multi-NIC & Extensions) |
+| Advanced Settings (Language, Paths, Adaptive Engine, Multi-NIC & Extensions) |
 | :---: |
 | <img src="docs/screenshots/settings.png" alt="Settings Window" width="75%" /> |
 
@@ -133,12 +138,12 @@ flowchart TD
 ## 📥 Installation
 
 ### Option 1: Windows Installer (Recommended)
-1. Download **`AR_DL-Setup-v1.0.0-win-x64.exe`** from the [**Latest Release**](https://github.com/armannnj/AR_DL/releases/latest).
+1. Download **`AR_DL-Setup-v1.1.0-win-x64.exe`** from the [**Latest Release**](https://github.com/armannnj/AR_DL/releases/latest).
 2. Run the setup wizard — no Administrator rights or separate .NET runtime required!
 3. Creates Desktop & Start Menu shortcuts, registers `ardl://` protocol, and bundles both Chrome and Firefox extensions.
 
 ### Option 2: Portable Edition
-1. Download **`AR_DL-Portable-v1.0.0-win-x64.zip`** from [**Releases**](https://github.com/armannnj/AR_DL/releases/latest).
+1. Download **`AR_DL-Portable-v1.1.0-win-x64.zip`** from [**Releases**](https://github.com/armannnj/AR_DL/releases/latest).
 2. Extract anywhere and run `AR_DL.exe`.
 
 ---
@@ -146,19 +151,19 @@ flowchart TD
 ## 🧩 Installing the Browser Extensions
 
 > [!TIP]
-> You can also open either extension folder directly inside AR_DL via **Settings → افزونه کروم و فایرفاکس**.
+> You can also open either extension folder directly inside AR_DL via **Settings → Browser Extensions**.
 
 ### Google Chrome / Microsoft Edge / Brave / Opera
-1. Download & unzip **`AR_DL-Chrome-Edge-Extension-v1.0.0.zip`** (or use `BrowserExtensions\Chrome` inside your AR_DL install folder).
+1. Download & unzip **`AR_DL-Chrome-Edge-Extension-v1.1.0.zip`** (or use `BrowserExtensions\Chrome` inside your AR_DL install folder).
 2. Navigate to `chrome://extensions` (or `edge://extensions`).
 3. Enable **Developer mode** (top-right).
 4. Click **Load unpacked** and select the extracted folder.
 
 ### Mozilla Firefox
-1. Download **`AR_DL-Firefox-Extension-v1.0.0.zip`** (or use `BrowserExtensions\Firefox` inside your AR_DL install folder).
+1. Download **`AR_DL-Firefox-Extension-v1.1.0.zip`** (or use `BrowserExtensions\Firefox` inside your AR_DL install folder).
 2. Navigate to `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on...** and select `manifest.json`.
-4. *(For Firefox Developer Edition / Nightly / Waterfox / Zen with `xpinstall.signatures.required = false`, you can directly drag-and-drop **`AR_DL-Firefox-Extension-v1.0.0.xpi`** into the browser for permanent installation!)*
+4. *(For Firefox Developer Edition / Nightly / Waterfox / Zen with `xpinstall.signatures.required = false`, you can directly drag-and-drop **`AR_DL-Firefox-Extension-v1.1.0.xpi`** into the browser for permanent installation!)*
 
 ---
 

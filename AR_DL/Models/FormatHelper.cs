@@ -1,4 +1,5 @@
 using System.IO;
+using AR_DL.Localization;
 
 namespace AR_DL.Models;
 
@@ -33,50 +34,50 @@ public static class FormatHelper
 
     public static string GetCategoryPersianName(FileCategory category) => category switch
     {
-        FileCategory.Compressed => "فایل‌های فشرده",
-        FileCategory.Documents => "اسناد",
-        FileCategory.Music => "موسیقی",
-        FileCategory.Programs => "برنامه‌ها",
-        FileCategory.Video => "تصویری",
-        _ => "سایر فایل‌ها"
+        FileCategory.Compressed => Loc.Get("Str_Sidebar_Compressed"),
+        FileCategory.Documents => Loc.Get("Str_Sidebar_Documents"),
+        FileCategory.Music => Loc.Get("Str_Sidebar_Music"),
+        FileCategory.Programs => Loc.Get("Str_Sidebar_Programs"),
+        FileCategory.Video => Loc.Get("Str_Sidebar_Video"),
+        _ => Loc.Get("Str_Sidebar_Other")
     };
 
     public static string GetStatusPersianText(DownloadStatus status) => status switch
     {
-        DownloadStatus.Queued => "در صف",
-        DownloadStatus.Probing => "بررسی سرور...",
-        DownloadStatus.Downloading => "در حال دانلود",
-        DownloadStatus.Paused => "متوقف",
-        DownloadStatus.Assembling => "در حال سرهم‌بندی...",
-        DownloadStatus.Verifying => "بررسی سلامت SHA-256...",
-        DownloadStatus.Completed => "تکمیل شده",
-        DownloadStatus.Failed => "خطا",
-        DownloadStatus.IntegrityError => "خطای سلامت فایل",
-        DownloadStatus.WaitingForDiskSpace => "کمبود فضای دیسک",
+        DownloadStatus.Queued => Loc.Get("Str_Status_Queued"),
+        DownloadStatus.Probing => Loc.Get("Str_Status_Probing"),
+        DownloadStatus.Downloading => Loc.Get("Str_Status_Downloading"),
+        DownloadStatus.Paused => Loc.Get("Str_Status_Paused"),
+        DownloadStatus.Assembling => Loc.Get("Str_Status_Assembling"),
+        DownloadStatus.Verifying => Loc.Get("Str_Status_Verifying"),
+        DownloadStatus.Completed => Loc.Get("Str_Status_Completed"),
+        DownloadStatus.Failed => Loc.Get("Str_Status_Failed"),
+        DownloadStatus.IntegrityError => Loc.Get("Str_Status_IntegrityError"),
+        DownloadStatus.WaitingForDiskSpace => Loc.Get("Str_Status_WaitingDisk"),
         _ => status.ToString()
     };
 
     public static string GetConnectionModeLabel(ConnectionMode mode) => mode switch
     {
-        ConnectionMode.Auto => "Auto (هوشمند)",
-        ConnectionMode.Fixed8 => "8 کانکشن",
-        ConnectionMode.Fixed16 => "16 کانکشن",
-        ConnectionMode.Fixed24 => "24 کانکشن",
-        ConnectionMode.Fixed32 => "32 کانکشن",
-        _ => $"{(int)mode} کانکشن"
+        ConnectionMode.Auto => Loc.Get("Str_Conn_Auto"),
+        ConnectionMode.Fixed8 => Loc.Format("Str_Conn_FixedFmt", 8),
+        ConnectionMode.Fixed16 => Loc.Format("Str_Conn_FixedFmt", 16),
+        ConnectionMode.Fixed24 => Loc.Format("Str_Conn_FixedFmt", 24),
+        ConnectionMode.Fixed32 => Loc.Format("Str_Conn_FixedFmt", 32),
+        _ => Loc.Format("Str_Conn_FixedFmt", (int)mode)
     };
 
     public static string GetNetworkModeLabel(NetworkDispatchMode mode) => mode switch
     {
-        NetworkDispatchMode.AutoBonding => "تجمیع خودکار شبکه‌ها",
-        NetworkDispatchMode.ManualSelection => "انتخاب دستی شبکه‌ها",
-        NetworkDispatchMode.SystemDefault => "پیش‌فرض ویندوز",
+        NetworkDispatchMode.AutoBonding => Loc.Get("Str_Net_AutoBonding"),
+        NetworkDispatchMode.ManualSelection => Loc.Get("Str_Net_Manual"),
+        NetworkDispatchMode.SystemDefault => Loc.Get("Str_Net_SystemDefault"),
         _ => mode.ToString()
     };
 
     public static string FormatBytes(long bytes)
     {
-        if (bytes < 0) return "نامشخص";
+        if (bytes < 0) return Loc.Get("Str_Unknown");
         string[] units = ["B", "KB", "MB", "GB", "TB"];
         double value = bytes;
         int unit = 0;

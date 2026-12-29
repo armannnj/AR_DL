@@ -53,8 +53,13 @@
         <GradientStop Color="#818CF8" Offset="1"/>
     </LinearGradientBrush>
 
+    <!-- ==================== Brand Assets & Dynamic Layout Defaults ==================== -->
+    <BitmapImage x:Key="AppLogoImage" UriSource="pack://application:,,,/AR_DL;component/Assets/app-logo.png"/>
+    <FlowDirection x:Key="AppFlowDirection">LeftToRight</FlowDirection>
+    <TextAlignment x:Key="AppTextAlignment">Left</TextAlignment>
+
     <!-- ==================== Typography ==================== -->
-    <FontFamily x:Key="AppFontFamily">Vazirmatn, Segoe UI Variable, Segoe UI, Tahoma</FontFamily>
+    <FontFamily x:Key="AppFontFamily">Segoe UI Variable, Segoe UI, Vazirmatn, Tahoma</FontFamily>
     <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="MonoFontFamily">Cascadia Code, Consolas, Segoe UI</FontFamily>
 
@@ -68,6 +73,7 @@
     <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
     <conv:NullToVisibilityConverter x:Key="NullToVis"/>
     <conv:ChildIndentMarginConverter x:Key="ChildIndentMargin"/>
+    <conv:QueueDisplayNameConverter x:Key="QueueDisplayName"/>
 
     <!-- ==================== Global Window Base Style ==================== -->
     <!-- NOTE: Never define an implicit Style for TextBlock setting FontFamily/Foreground,
@@ -76,10 +82,11 @@
     <Style x:Key="AppWindowStyle" TargetType="{x:Type Window}">
         <Setter Property="Background" Value="{StaticResource BgCanvasBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
         <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Icon" Value="pack://application:,,,/AR_DL;component/Assets/app-icon.ico"/>
         <!-- Keep Window itself LTR so native Windows caption buttons (Minimize/Maximize/Close)
-             always stay in the standard top-right corner; inner content roots set FlowDirection="RightToLeft". -->
+             always stay in the standard top-right corner; inner content roots bind to {DynamicResource AppFlowDirection}. -->
         <Setter Property="FlowDirection" Value="LeftToRight"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>

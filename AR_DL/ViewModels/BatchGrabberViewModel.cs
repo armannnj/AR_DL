@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using AR_DL.Engine;
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +30,7 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
     [ObservableProperty] private string _selectedQueue = "صف اصلی";
     [ObservableProperty] private bool _startImmediately = true;
     [ObservableProperty] private bool _isScanning;
-    [ObservableProperty] private string _statusText = "آدرس یک صفحه وب را اسکن کنید یا لیست لینک‌ها را وارد نمایید.";
+    [ObservableProperty] private string _statusText = Loc.Get("Str_Grab_DefaultStatus");
 
     public ObservableCollection<GrabbedLinkItem> DiscoveredLinks { get; } = [];
     public ObservableCollection<string> AvailableQueues { get; } = [];
@@ -51,8 +52,8 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
             var list = prefilledUrls.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             PopulateLinks(list);
             StatusText = string.IsNullOrWhiteSpace(sourceTitle)
-                ? $"{DiscoveredLinks.Count} لینک از مرورگر داخلی استخراج شد."
-                : $"{DiscoveredLinks.Count} لینک از صفحه «{sourceTitle}» استخراج شد.";
+                ? Loc.Format("Str_Grab_FromBrowserFmt", DiscoveredLinks.Count)
+                : Loc.Format("Str_Grab_FromPageFmt", DiscoveredLinks.Count, sourceTitle);
         }
     }
 
@@ -61,21 +62,21 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(SourcePageUrl))
         {
-            StatusText = "لطفاً آدرس صفحه وب را وارد کنید.";
+            StatusText = Loc.Get("Str_Grab_EnterPageUrl");
             return;
         }
 
         IsScanning = true;
-        StatusText = "در حال استخراج لینک فایل‌ها از صفحه...";
+        StatusText = Loc.Get("Str_Grab_Scanning");
         try
         {
             var links = await _manager.GrabLinksFromWebPageAsync(SourcePageUrl);
             PopulateLinks(links);
-            StatusText = $"{DiscoveredLinks.Count} لینک قابل دانلود پیدا شد.";
+            StatusText = Loc.Format("Str_Grab_FoundCountFmt", DiscoveredLinks.Count);
         }
         catch (Exception ex)
         {
-            StatusText = $"خطا در اسکن صفحه: {ex.Message}";
+            StatusText = Loc.Format("Str_Grab_ScanErrFmt", ex.Message);
         }
         finally
         {
@@ -94,7 +95,7 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
             .ToList();
 
         PopulateLinks(lines);
-        StatusText = $"{DiscoveredLinks.Count} لینک معتبر شناسایی شد.";
+        StatusText = Loc.Format("Str_Grab_ValidCountFmt", DiscoveredLinks.Count);
     }
 
     private void PopulateLinks(IEnumerable<string> urls)
@@ -141,7 +142,7 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
     [RelayCommand]
     private void BrowseSaveDirectory()
     {
-        var dlg = new OpenFolderDialog { Title = "پوشه ذخیره فایل‌های دسته‌ای" };
+        var dlg = new OpenFolderDialog { Title = Loc.Get("Str_Grab_BrowseTitle") };
         if (dlg.ShowDialog() == true)
             SaveDirectory = dlg.FolderName;
     }
@@ -152,7 +153,7 @@ public sealed partial class BatchGrabberViewModel : ObservableObject
         var chosen = DiscoveredLinks.Where(d => d.IsSelected).ToList();
         if (chosen.Count == 0)
         {
-            MessageBox.Show("هیچ لینکی انتخاب نشده است.", "AR_DL", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Loc.Get("Str_Grab_NoneSelected"), "AR_DL", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 

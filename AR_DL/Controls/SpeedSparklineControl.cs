@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using AR_DL.Localization;
 using AR_DL.Models;
 
 namespace AR_DL.Controls;
@@ -16,6 +17,7 @@ public sealed class SpeedSparklineControl : FrameworkElement
     {
         // Keep DrawingContext coordinates strictly LTR so canvas graphs & DrawnText never mirror in RTL windows
         FlowDirection = FlowDirection.LeftToRight;
+        LocalizationService.LanguageChanged += _ => Dispatcher.BeginInvoke(InvalidateVisual);
     }
 
     public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(
@@ -162,14 +164,16 @@ public sealed class SpeedSparklineControl : FrameworkElement
 
     private void DrawEmptyLabel(DrawingContext dc, double w, double h)
     {
+        bool rtl = LocalizationService.IsRightToLeft;
         var text = new FormattedText(
-            "نمودار زنده سرعت دانلود",
+            Loc.Get("Str_Sparkline_Empty"),
             CultureInfo.CurrentUICulture,
-            FlowDirection.RightToLeft,
-            new Typeface("Vazirmatn, Segoe UI"),
+            rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+            new Typeface(rtl ? "Vazirmatn, Segoe UI" : "Segoe UI Variable, Segoe UI"),
             11,
             new SolidColorBrush((Color)ColorConverter.ConvertFromString("#475569")),
             VisualTreeHelper.GetDpi(this).PixelsPerDip);
-        dc.DrawText(text, new Point((w + text.Width) / 2.0, (h - text.Height) / 2.0));
+        double x = rtl ? (w + text.Width) / 2.0 : (w - text.Width) / 2.0;
+        dc.DrawText(text, new Point(x, (h - text.Height) / 2.0));
     }
 }

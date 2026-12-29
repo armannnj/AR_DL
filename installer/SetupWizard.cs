@@ -35,22 +35,43 @@ namespace AR_DL.Setup
 
         public SetupForm()
         {
-            Text = "AR_DL v1.0.0 — Windows Setup";
-            Size = new Size(560, 420);
+            Text = "AR_DL v1.1.0 — Windows Setup";
+            Size = new Size(576, 430);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(11, 15, 23);
             ForeColor = Color.FromArgb(241, 245, 249);
             Font = new Font("Segoe UI", 9.5f);
+            try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch { }
 
             var headerPanel = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 84,
+                Height = 88,
                 BackColor = Color.FromArgb(17, 24, 39),
-                Padding = new Padding(22, 16, 22, 12)
+                Padding = new Padding(20, 14, 20, 12)
             };
+
+            try
+            {
+                using (var logoStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("AR_DL.logo.png"))
+                {
+                    if (logoStream != null)
+                    {
+                        var logoBox = new PictureBox
+                        {
+                            Image = Image.FromStream(logoStream),
+                            SizeMode = PictureBoxSizeMode.Zoom,
+                            Size = new Size(54, 54),
+                            Location = new Point(18, 17),
+                            BackColor = Color.Transparent
+                        };
+                        headerPanel.Controls.Add(logoBox);
+                    }
+                }
+            }
+            catch { }
 
             var titleLbl = new Label
             {
@@ -58,16 +79,16 @@ namespace AR_DL.Setup
                 Font = new Font("Segoe UI", 13f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(56, 189, 248),
                 AutoSize = true,
-                Location = new Point(20, 16)
+                Location = new Point(82, 18)
             };
 
             var subLbl = new Label
             {
-                Text = "Version 1.0.0 (Windows x64 Self-Contained + Chrome/Firefox Extensions)",
+                Text = "Version 1.1.0 (8 Languages • Multi-NIC • Built-in Browser • Extensions)",
                 Font = new Font("Segoe UI", 9f),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
-                Location = new Point(22, 46)
+                Location = new Point(84, 48)
             };
             headerPanel.Controls.Add(titleLbl);
             headerPanel.Controls.Add(subLbl);
@@ -263,7 +284,7 @@ namespace AR_DL.Setup
 
                 MessageBox.Show(
                     this,
-                    "AR_DL v1.0.0 has been installed successfully!\n\n" +
+                    "AR_DL v1.1.0 has been installed successfully!\n\n" +
                     "Installed to: " + targetDir + "\n" +
                     "Browser Extensions (Chrome/Edge & Firefox) are included inside:\n" +
                     Path.Combine(targetDir, "BrowserExtensions"),
@@ -388,7 +409,7 @@ namespace AR_DL.Setup
             using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\AR_DL"))
             {
                 key.SetValue("DisplayName", "AR_DL — Modern Multi-Network Download Engine");
-                key.SetValue("DisplayVersion", "1.0.0");
+                key.SetValue("DisplayVersion", "1.1.0");
                 key.SetValue("Publisher", "Arman (armannnj)");
                 key.SetValue("InstallLocation", targetDir);
                 key.SetValue("DisplayIcon", Path.Combine(targetDir, "AR_DL.exe"));

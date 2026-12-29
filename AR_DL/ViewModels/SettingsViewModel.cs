@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using AR_DL.Engine;
 using AR_DL.Engine.Network;
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,21 +36,24 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private string _defaultUserAgent = string.Empty;
     [ObservableProperty] private bool _autoCaptureClipboardUrl;
+    [ObservableProperty] private string _selectedLanguageCode = LocalizationService.CurrentLanguageCode;
+
+    public IReadOnlyList<LanguageOption> AvailableLanguages => LocalizationService.SupportedLanguages;
 
     public ObservableCollection<OptionItem<ConnectionMode>> ConnectionModes { get; } =
     [
-        new(ConnectionMode.Auto, "Auto — تشخیص هوشمند (1 تا 32 کانکشن)"),
-        new(ConnectionMode.Fixed8, "8 کانکشن"),
-        new(ConnectionMode.Fixed16, "16 کانکشن"),
-        new(ConnectionMode.Fixed24, "24 کانکشن"),
-        new(ConnectionMode.Fixed32, "32 کانکشن")
+        new(ConnectionMode.Auto, Loc.Get("Str_Conn_AutoFull")),
+        new(ConnectionMode.Fixed8, Loc.Format("Str_Conn_FixedFmt", 8)),
+        new(ConnectionMode.Fixed16, Loc.Format("Str_Conn_FixedFmt", 16)),
+        new(ConnectionMode.Fixed24, Loc.Format("Str_Conn_FixedFmt", 24)),
+        new(ConnectionMode.Fixed32, Loc.Format("Str_Conn_FixedFmt", 32))
     ];
 
     public ObservableCollection<OptionItem<NetworkDispatchMode>> NetworkModes { get; } =
     [
-        new(NetworkDispatchMode.AutoBonding, "تجمیع خودکار همه شبکه‌های اینترنت فعال (Multi-NIC Range)"),
-        new(NetworkDispatchMode.ManualSelection, "انتخاب دستی کارت‌های شبکه"),
-        new(NetworkDispatchMode.SystemDefault, "پیش‌فرض ویندوز (تک‌مسیره)")
+        new(NetworkDispatchMode.AutoBonding, Loc.Get("Str_Net_AutoBondingFull")),
+        new(NetworkDispatchMode.ManualSelection, Loc.Get("Str_Net_ManualFull")),
+        new(NetworkDispatchMode.SystemDefault, Loc.Get("Str_Net_SystemDefaultFull"))
     ];
 
     public ObservableCollection<NetworkAdapterViewModel> Adapters { get; } = [];
@@ -82,6 +86,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         DefaultUserAgent = s.DefaultUserAgent;
         AutoCaptureClipboardUrl = s.AutoCaptureClipboardUrl;
+        SelectedLanguageCode = string.IsNullOrWhiteSpace(s.LanguageCode)
+            ? LocalizationService.CurrentLanguageCode
+            : s.LanguageCode;
 
         RefreshAdaptersList();
     }
@@ -107,7 +114,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var dlg = new OpenFolderDialog
         {
-            Title = "انتخاب پوشه پیش‌فرض دانلودها",
+            Title = Loc.Get("Str_Add_BrowseSaveTitle"),
             InitialDirectory = Directory.Exists(DefaultDownloadDirectory) ? DefaultDownloadDirectory : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
         };
         if (dlg.ShowDialog() == true)
@@ -119,7 +126,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var dlg = new OpenFolderDialog
         {
-            Title = "انتخاب پوشه موقت و سرهم‌بندی قطعات",
+            Title = Loc.Get("Str_Add_BrowseTempTitle"),
             InitialDirectory = Directory.Exists(TempAssemblyDirectory) ? TempAssemblyDirectory : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         };
         if (dlg.ShowDialog() == true)
@@ -156,10 +163,13 @@ public sealed partial class SettingsViewModel : ObservableObject
             DeleteTempFilesAfterAssembly = DeleteTempFilesAfterAssembly,
             StrictETagValidation = StrictETagValidation,
             DefaultUserAgent = DefaultUserAgent.Trim(),
-            AutoCaptureClipboardUrl = AutoCaptureClipboardUrl
+            AutoCaptureClipboardUrl = AutoCaptureClipboardUrl,
+            LanguageCode = SelectedLanguageCode,
+            LanguageSelected = true
         };
 
         await _manager.SaveSettingsAsync(updated);
+        LocalizationService.ApplyLanguage(SelectedLanguageCode);
         RequestClose?.Invoke(true);
     }
 
@@ -178,8 +188,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         bool ok = BrowserExtensionBridge.RegisterUrlProtocol();
         MessageBox.Show(
-            ok ? "پروتکل ardl:// با موفقیت در ویندوز ثبت شد." : "خطا در ثبت پروتکل ardl://.",
-            "افزونه مرورگر AR_DL",
+            ok ? Loc.Get("Str_Msg_ProtocolOk") : Loc.Get("Str_Msg_ProtocolFail"),
+            Loc.Get("Str_Msg_ProtocolTitle"),
             MessageBoxButton.OK,
             ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }

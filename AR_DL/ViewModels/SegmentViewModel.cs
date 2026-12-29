@@ -1,3 +1,4 @@
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,7 +14,8 @@ public sealed partial class SegmentViewModel : ObservableObject
     [ObservableProperty] private long _downloadedBytes;
     [ObservableProperty] private double _progressPercent;
     [ObservableProperty] private SegmentStatus _status;
-    [ObservableProperty] private string _assignedNetworkName = "پیش‌فرض";
+    private DownloadSegment? _lastModel;
+    [ObservableProperty] private string _assignedNetworkName = Loc.Get("Str_Net_DefaultShort");
     [ObservableProperty] private string _assignedLocalIp = "—";
     [ObservableProperty] private double _currentSpeedBytesPerSec;
     [ObservableProperty] private int _retryCount;
@@ -26,12 +28,12 @@ public sealed partial class SegmentViewModel : ObservableObject
 
     public string StatusDisplay => Status switch
     {
-        SegmentStatus.Pending => "در انتظار",
-        SegmentStatus.Connecting => "در حال اتصال",
-        SegmentStatus.Downloading => "در حال دریافت",
-        SegmentStatus.Paused => "متوقف",
-        SegmentStatus.Completed => "کامل",
-        SegmentStatus.Failed => "خطا",
+        SegmentStatus.Pending => Loc.Get("Str_Seg_Pending"),
+        SegmentStatus.Connecting => Loc.Get("Str_Seg_Connecting"),
+        SegmentStatus.Downloading => Loc.Get("Str_Seg_Downloading"),
+        SegmentStatus.Paused => Loc.Get("Str_Seg_Paused"),
+        SegmentStatus.Completed => Loc.Get("Str_Seg_Completed"),
+        SegmentStatus.Failed => Loc.Get("Str_Seg_Failed"),
         _ => Status.ToString()
     };
 
@@ -43,6 +45,7 @@ public sealed partial class SegmentViewModel : ObservableObject
 
     public void SyncFrom(DownloadSegment model)
     {
+        _lastModel = model;
         lock (model.SyncRoot)
         {
             Index = model.Index;
@@ -51,13 +54,20 @@ public sealed partial class SegmentViewModel : ObservableObject
             DownloadedBytes = model.DownloadedBytes;
             ProgressPercent = model.ProgressPercent;
             Status = model.Status;
-            AssignedNetworkName = string.IsNullOrWhiteSpace(model.AssignedNetworkName) ? "پیش‌فرض سیستم" : model.AssignedNetworkName;
+            AssignedNetworkName = string.IsNullOrWhiteSpace(model.AssignedNetworkName) ? Loc.Get("Str_Net_SystemDefaultShort") : model.AssignedNetworkName;
             AssignedLocalIp = string.IsNullOrWhiteSpace(model.AssignedLocalIp) ? "—" : model.AssignedLocalIp;
             CurrentSpeedBytesPerSec = model.CurrentSpeedBytesPerSec;
             RetryCount = model.RetryCount;
         }
         OnPropertyChanged(nameof(RangeDisplay));
         OnPropertyChanged(nameof(SpeedDisplay));
+        OnPropertyChanged(nameof(StatusDisplay));
+    }
+
+    public void RefreshLocalizedProperties()
+    {
+        if (_lastModel is not null && string.IsNullOrWhiteSpace(_lastModel.AssignedNetworkName))
+            AssignedNetworkName = Loc.Get("Str_Net_SystemDefaultShort");
         OnPropertyChanged(nameof(StatusDisplay));
     }
 }

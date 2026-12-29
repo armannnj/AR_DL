@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Threading;
 using AR_DL.Engine;
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -31,15 +32,15 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private SidebarNodeViewModel? _selectedSidebarNode;
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _quickUrlInput = string.Empty;
-    [ObservableProperty] private string _statusBarMessage = "آماده دانلود چندکانکشنه و تجمیع شبکه‌ها";
+    [ObservableProperty] private string _statusBarMessage = Loc.Get("Str_Msg_Ready");
 
     [ObservableProperty] private string _globalSpeedDisplay = "0 B/s";
     [ObservableProperty] private string _globalMbpsDisplay = "0 Mbps";
     [ObservableProperty] private int _activeDownloadsCount;
     [ObservableProperty] private int _totalActiveConnections;
     [ObservableProperty] private int _activeBondingNicsCount;
-    [ObservableProperty] private string _activeBondingSummary = "در حال شناسایی شبکه‌ها...";
-    [ObservableProperty] private string _defaultConnectionModeBadge = "Auto (هوشمند)";
+    [ObservableProperty] private string _activeBondingSummary = Loc.Get("Str_Msg_DetectingNics");
+    [ObservableProperty] private string _defaultConnectionModeBadge = Loc.Get("Str_Conn_Auto");
     [ObservableProperty] private bool _isMainQueueRunning;
     [ObservableProperty] private bool _isInspectorExpanded = true;
     [ObservableProperty] private int _inspectorTabIndex; // 0 = Segments, 1 = Multi-Network Bonding
@@ -70,9 +71,36 @@ public sealed partial class MainViewModel : ObservableObject
         _manager.UserAlertRaised += OnUserAlertRaised;
         _manager.QueuesChanged += OnQueuesChanged;
         _manager.NetworkManager.AdaptersUpdated += OnAdaptersUpdated;
+        LocalizationService.LanguageChanged += OnLanguageChanged;
 
         _uiRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(850) };
         _uiRefreshTimer.Tick += (_, _) => UpdateGlobalTelemetry();
+    }
+
+    private void OnLanguageChanged(LanguageOption _)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            var prevFilter = SelectedSidebarNode?.FilterType ?? SidebarFilterType.All;
+            var prevCat = SelectedSidebarNode?.CategoryFilter;
+            var prevQueue = SelectedSidebarNode?.QueueFilter;
+
+            BuildSidebarNodes();
+            SelectedSidebarNode = SidebarNodes.FirstOrDefault(n =>
+                n.FilterType == prevFilter &&
+                n.CategoryFilter == prevCat &&
+                string.Equals(n.QueueFilter, prevQueue, StringComparison.Ordinal)) ?? SidebarNodes[0];
+
+            UpdateSidebarCounts();
+            RefreshSettingsBadges();
+            foreach (var d in Downloads)
+                d.RefreshLocalizedProperties();
+            foreach (var nic in NetworkAdapters)
+                nic.RefreshLocalizedProperties();
+
+            SyncAdapters(_manager.NetworkManager.GetAdapters());
+            StatusBarMessage = Loc.Get("Str_Msg_Ready");
+        });
     }
 
     public async Task InitializeAsync()
@@ -100,18 +128,18 @@ public sealed partial class MainViewModel : ObservableObject
     private void BuildSidebarNodes()
     {
         SidebarNodes.Clear();
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "همه دانلودها", IconGlyph = "\uE896", AccentHex = "#38BDF8", FilterType = SidebarFilterType.All, IsSelected = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "فایل‌های فشرده", IconGlyph = "\uF012", AccentHex = "#F59E0B", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Compressed, IsChild = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "اسناد", IconGlyph = "\uE8A5", AccentHex = "#60A5FA", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Documents, IsChild = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "موسیقی", IconGlyph = "\uE8D6", AccentHex = "#EC4899", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Music, IsChild = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "برنامه‌ها", IconGlyph = "\uE756", AccentHex = "#A78BFA", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Programs, IsChild = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "تصویری", IconGlyph = "\uE714", AccentHex = "#10B981", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Video, IsChild = true });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "سایر فایل‌ها", IconGlyph = "\uE7C3", AccentHex = "#94A3B8", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Other, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_AllDownloads"), IconGlyph = "\uE896", AccentHex = "#38BDF8", FilterType = SidebarFilterType.All, IsSelected = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Compressed"), IconGlyph = "\uF012", AccentHex = "#F59E0B", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Compressed, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Documents"), IconGlyph = "\uE8A5", AccentHex = "#60A5FA", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Documents, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Music"), IconGlyph = "\uE8D6", AccentHex = "#EC4899", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Music, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Programs"), IconGlyph = "\uE756", AccentHex = "#A78BFA", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Programs, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Video"), IconGlyph = "\uE714", AccentHex = "#10B981", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Video, IsChild = true });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Other"), IconGlyph = "\uE7C3", AccentHex = "#94A3B8", FilterType = SidebarFilterType.Category, CategoryFilter = FileCategory.Other, IsChild = true });
 
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "ناتمام", IconGlyph = "\uE895", AccentHex = "#FBBF24", FilterType = SidebarFilterType.Unfinished });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "تکمیل شده", IconGlyph = "\uE73E", AccentHex = "#10B981", FilterType = SidebarFilterType.Completed });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "صف اصلی", IconGlyph = "\uE8FD", AccentHex = "#6366F1", FilterType = SidebarFilterType.Queue, QueueFilter = "صف اصلی" });
-        SidebarNodes.Add(new SidebarNodeViewModel { Title = "صف شبانه", IconGlyph = "\uE708", AccentHex = "#8B5CF6", FilterType = SidebarFilterType.Queue, QueueFilter = "صف شبانه" });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Unfinished"), IconGlyph = "\uE895", AccentHex = "#FBBF24", FilterType = SidebarFilterType.Unfinished });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Sidebar_Completed"), IconGlyph = "\uE73E", AccentHex = "#10B981", FilterType = SidebarFilterType.Completed });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Queue_Main"), IconGlyph = "\uE8FD", AccentHex = "#6366F1", FilterType = SidebarFilterType.Queue, QueueFilter = "صف اصلی" });
+        SidebarNodes.Add(new SidebarNodeViewModel { Title = Loc.Get("Str_Queue_Night"), IconGlyph = "\uE708", AccentHex = "#8B5CF6", FilterType = SidebarFilterType.Queue, QueueFilter = "صف شبانه" });
 
         SelectedSidebarNode = SidebarNodes[0];
     }
@@ -192,7 +220,7 @@ public sealed partial class MainViewModel : ObservableObject
             SelectedDownload = vm;
             UpdateSidebarCounts();
             DownloadsViewSource.View?.Refresh();
-            StatusBarMessage = $"افزوده شد: {item.FileName}";
+            StatusBarMessage = Loc.Format("Str_Msg_AddedFmt", item.FileName);
         });
     }
 
@@ -310,9 +338,9 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveBondingNicsCount = selectedInternet.Count;
         ActiveBondingSummary = selectedInternet.Count switch
         {
-            0 => "مسیر پیش‌فرض ویندوز",
+            0 => Loc.Get("Str_Net_SystemDefault"),
             1 => $"{selectedInternet[0].Name} ({selectedInternet[0].LocalIpAddress})",
-            _ => $"تجمیع فعال: {selectedInternet.Count} شبکه ({string.Join(" + ", selectedInternet.Select(x => x.Name))})"
+            _ => Loc.Format("Str_Msg_BondingActiveFmt", selectedInternet.Count, string.Join(" + ", selectedInternet.Select(x => x.Name)))
         };
     }
 
@@ -403,11 +431,11 @@ public sealed partial class MainViewModel : ObservableObject
             string url = QuickUrlInput.Trim();
             await _manager.AddDownloadAsync(url, startImmediately: true);
             QuickUrlInput = string.Empty;
-            StatusBarMessage = "دانلود سریع با تنظیمات هوشمند آغاز شد.";
+            StatusBarMessage = Loc.Get("Str_Msg_QuickStarted");
         }
         catch (Exception ex)
         {
-            RequestToastNotification?.Invoke("خطای آدرس", ex.Message, true);
+            RequestToastNotification?.Invoke(Loc.Get("Str_Msg_UrlErrorTitle"), ex.Message, true);
         }
     }
 
@@ -420,7 +448,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Instant optimistic UI response (<1ms) while engine connects in background
         target.ApplyOptimisticStatus(DownloadStatus.Probing);
         NotifySelectionCommands();
-        StatusBarMessage = $"ادامه دانلود: {target.FileName}";
+        StatusBarMessage = Loc.Format("Str_Msg_ResumedFmt", target.FileName);
         _ = Task.Run(() => _manager.StartDownload(target.Id));
     }
     private bool CanResumeSelected() => SelectedDownload?.CanResume == true;
@@ -434,7 +462,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Instant optimistic UI response (<1ms) while sockets flush cleanly in background
         target.ApplyOptimisticStatus(DownloadStatus.Paused);
         NotifySelectionCommands();
-        StatusBarMessage = $"متوقف شد: {target.FileName}";
+        StatusBarMessage = Loc.Format("Str_Msg_PausedFmt", target.FileName);
         _ = Task.Run(() => _manager.PauseDownload(target.Id));
     }
     private bool CanPauseSelected() => SelectedDownload?.CanPause == true;
@@ -445,7 +473,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var d in Downloads.Where(x => x.CanPause))
             d.ApplyOptimisticStatus(DownloadStatus.Paused);
         NotifySelectionCommands();
-        StatusBarMessage = "تمامی دانلودها و صف‌ها به صورت امن متوقف شدند.";
+        StatusBarMessage = Loc.Get("Str_Msg_AllPaused");
         _ = Task.Run(() => _manager.PauseAll());
     }
 
@@ -458,7 +486,7 @@ public sealed partial class MainViewModel : ObservableObject
         string id = target.Id;
         string name = target.FileName;
         RemoveOptimisticallyFromUi(target);
-        StatusBarMessage = $"از لیست حذف شد: {name}";
+        StatusBarMessage = Loc.Format("Str_Msg_DeletedFmt", name);
         _ = Task.Run(() => _manager.DeleteDownloadAsync(id, deleteLocalFile: false));
     }
 
@@ -471,7 +499,7 @@ public sealed partial class MainViewModel : ObservableObject
         string id = target.Id;
         string name = target.FileName;
         RemoveOptimisticallyFromUi(target);
-        StatusBarMessage = $"به‌همراه فایل حذف شد: {name}";
+        StatusBarMessage = Loc.Format("Str_Msg_DeletedWithFileFmt", name);
         _ = Task.Run(() => _manager.DeleteDownloadAsync(id, deleteLocalFile: true));
     }
 
@@ -495,7 +523,7 @@ public sealed partial class MainViewModel : ObservableObject
             Downloads.Remove(c);
         UpdateSidebarCounts();
         NotifySelectionCommands();
-        StatusBarMessage = "دانلودهای تکمیل‌شده از لیست پاکسازی شدند.";
+        StatusBarMessage = Loc.Get("Str_Msg_CompletedCleared");
         _ = Task.Run(() => _manager.DeleteCompletedAsync());
     }
 
@@ -509,7 +537,7 @@ public sealed partial class MainViewModel : ObservableObject
         string name = target.FileName;
         target.ApplyOptimisticStatus(DownloadStatus.Probing);
         NotifySelectionCommands();
-        StatusBarMessage = $"شروع مجدد دانلود: {name}";
+        StatusBarMessage = Loc.Format("Str_Msg_RestartedFmt", name);
         _ = Task.Run(() => _manager.RestartDownloadAsync(id));
     }
 
@@ -519,7 +547,7 @@ public sealed partial class MainViewModel : ObservableObject
         string targetQueue = SelectedSidebarNode?.FilterType == SidebarFilterType.Queue && !string.IsNullOrWhiteSpace(SelectedSidebarNode.QueueFilter)
             ? SelectedSidebarNode.QueueFilter
             : "صف اصلی";
-        StatusBarMessage = $"{targetQueue} آغاز شد.";
+        StatusBarMessage = Loc.Format("Str_Msg_QueueStartedFmt", Loc.QueueName(targetQueue));
         _ = Task.Run(() => _manager.StartQueue(targetQueue));
     }
 
@@ -529,7 +557,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var d in Downloads.Where(x => x.CanPause))
             d.ApplyOptimisticStatus(DownloadStatus.Paused);
         NotifySelectionCommands();
-        StatusBarMessage = "صف‌های دانلود متوقف شدند.";
+        StatusBarMessage = Loc.Get("Str_Msg_QueuesStopped");
         _ = Task.Run(() =>
         {
             foreach (var q in _manager.GetQueues())
@@ -580,7 +608,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (SelectedDownload is null) return;
         Clipboard.SetText(SelectedDownload.Url);
-        StatusBarMessage = "لینک دانلود در کلیپ‌بورد کپی شد.";
+        StatusBarMessage = Loc.Get("Str_Msg_UrlCopied");
     }
 
     [RelayCommand(CanExecute = nameof(HasSelectedDownload))]
@@ -588,32 +616,32 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (SelectedDownload is null || string.IsNullOrWhiteSpace(SelectedDownload.ComputedSha256)) return;
         Clipboard.SetText(SelectedDownload.ComputedSha256);
-        StatusBarMessage = "مقدار SHA-256 در کلیپ‌بورد کپی شد.";
+        StatusBarMessage = Loc.Get("Str_Msg_ShaCopied");
     }
 
     [RelayCommand(CanExecute = nameof(CanOpenFile))]
     private async Task VerifySha256Async()
     {
         if (SelectedDownload is null) return;
-        StatusBarMessage = "در حال محاسبه و بررسی SHA-256 فایل...";
+        StatusBarMessage = Loc.Get("Str_Msg_VerifyingSha");
         var res = await _manager.VerifyCompletedFileAsync(SelectedDownload.Id);
-        StatusBarMessage = res.Success ? "سلامت SHA-256 تأیید شد." : "خطای عدم تطابق SHA-256!";
-        RequestToastNotification?.Invoke("بررسی سلامت SHA-256", res.Message, !res.Success);
+        StatusBarMessage = res.Success ? Loc.Get("Str_Msg_ShaVerified") : Loc.Get("Str_Msg_ShaMismatch");
+        RequestToastNotification?.Invoke(Loc.Get("Str_Msg_VerifyShaTitle"), res.Message, !res.Success);
     }
 
     [RelayCommand]
     private void RefreshNetworks()
     {
-        StatusBarMessage = "در حال بروزرسانی و تست کارت‌های شبکه...";
+        StatusBarMessage = Loc.Get("Str_Msg_RefreshingNics");
         _ = Task.Run(() => _manager.NetworkManager.RefreshAdapters());
     }
 
     [RelayCommand]
     private async Task ProbeNetworksLatencyAsync()
     {
-        StatusBarMessage = "در حال تست کیفیت و تأخیر (Ping) شبکه‌های فعال...";
+        StatusBarMessage = Loc.Get("Str_Msg_ProbingPing");
         await _manager.NetworkManager.ProbeAdapterLatenciesAsync();
-        StatusBarMessage = "تست کیفیت شبکه‌ها انجام شد.";
+        StatusBarMessage = Loc.Get("Str_Msg_PingDone");
     }
 
     [RelayCommand]

@@ -6,6 +6,7 @@ using AR_DL.Data;
 using AR_DL.Engine.Adaptive;
 using AR_DL.Engine.Integrity;
 using AR_DL.Engine.Network;
+using AR_DL.Localization;
 using AR_DL.Models;
 
 namespace AR_DL.Engine;
@@ -20,6 +21,7 @@ public sealed partial class DownloadManagerService : IAsyncDisposable
     private readonly ConcurrentDictionary<string, DownloadTaskController> _activeControllers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, DownloadQueue> _queues = new(StringComparer.Ordinal);
     private readonly Timer _schedulerTimer;
+    private bool _isInitialized;
 
     public AppSettings Settings { get; private set; } = new();
     public NetworkManager NetworkManager => _networkManager;
@@ -41,6 +43,7 @@ public sealed partial class DownloadManagerService : IAsyncDisposable
 
     public async Task InitializeAsync(CancellationToken ct = default)
     {
+        if (_isInitialized) return;
         await _database.InitializeAsync(ct).ConfigureAwait(false);
         Settings = await _database.LoadSettingsAsync(ct).ConfigureAwait(false);
         _networkManager.ApplyPreferredSelection(Settings.PreferredNetworkIds);
@@ -54,6 +57,8 @@ public sealed partial class DownloadManagerService : IAsyncDisposable
         _items.Clear();
         foreach (var item in loadedItems)
             _items[item.Id] = item;
+
+        _isInitialized = true;
     }
 
     public IReadOnlyList<DownloadItem> GetAllDownloads()
@@ -105,7 +110,7 @@ public sealed partial class DownloadManagerService : IAsyncDisposable
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            throw new ArgumentException("آدرس اینترنتی نامعتبر است. لینک باید با http:// یا https:// شروع شود.");
+            throw new ArgumentException(Loc.Get("Str_Msg_InvalidUrl"));
         }
 
         string resolvedName = !string.IsNullOrWhiteSpace(fileName)

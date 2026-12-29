@@ -33,10 +33,13 @@ public sealed class AppSettings
     public int BufferSizeKB { get; set; } = 128;
 
     public string DefaultUserAgent { get; set; } =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AR_DL/1.0";
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AR_DL/1.1";
 
     public bool AutoCaptureClipboardUrl { get; set; } = true;
     public bool OverwriteExistingFiles { get; set; } = false;
+
+    public string LanguageCode { get; set; } = string.Empty;
+    public bool LanguageSelected { get; set; } = false;
 
     public void EnsureDirectoriesExist()
     {

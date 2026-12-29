@@ -1,3 +1,4 @@
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -27,16 +28,18 @@ public sealed partial class NetworkAdapterViewModel : ObservableObject
     [ObservableProperty] private bool? _isInternetVerified;
     [ObservableProperty] private string _accentColorHex = "#38BDF8";
 
+    private NetworkAdapterInfo? _lastModel;
+
     public string LiveSpeedDisplay => FormatHelper.FormatSpeed(LiveDownloadBytesPerSec);
     public string LiveMbpsDisplay => FormatHelper.FormatMbps(LiveDownloadBytesPerSec);
-    public string LinkSpeedDisplay => LinkSpeedMbps > 0 ? $"{LinkSpeedMbps:0} Mbps" : "نامشخص";
-    public string LatencyDisplay => IsProbingInternet ? "تست..." : (LatencyMs >= 0 ? $"{LatencyMs} ms" : "—");
-    public string HealthDisplay => !IsOperational ? "قطع"
-        : IsProbingInternet ? "در حال تست اینترنت..."
-        : IsInternetVerified == false ? "بدون دسترسی اینترنت"
-        : IsDegraded ? "ناپایدار"
-        : ActiveSegmentCount > 0 ? $"در حال تجمیع ({ActiveSegmentCount} قطعه)"
-        : HasInternetGateway ? "آماده تجمیع" : "شبکه محلی";
+    public string LinkSpeedDisplay => LinkSpeedMbps > 0 ? $"{LinkSpeedMbps:0} Mbps" : Loc.Get("Str_Unknown");
+    public string LatencyDisplay => IsProbingInternet ? Loc.Get("Str_Nic_Testing") : (LatencyMs >= 0 ? $"{LatencyMs} ms" : "—");
+    public string HealthDisplay => !IsOperational ? Loc.Get("Str_Nic_Disconnected")
+        : IsProbingInternet ? Loc.Get("Str_Nic_TestingInternet")
+        : IsInternetVerified == false ? Loc.Get("Str_Nic_NoInternet")
+        : IsDegraded ? Loc.Get("Str_Nic_Unstable")
+        : ActiveSegmentCount > 0 ? Loc.Format("Str_Nic_BondingSegmentsFmt", ActiveSegmentCount)
+        : HasInternetGateway ? Loc.Get("Str_Nic_ReadyBonding") : Loc.Get("Str_Nic_LocalNetwork");
 
     public NetworkAdapterViewModel(NetworkAdapterInfo model, Action<string, bool>? onSelectionChanged = null)
     {
@@ -53,6 +56,7 @@ public sealed partial class NetworkAdapterViewModel : ObservableObject
 
     public void SyncFrom(NetworkAdapterInfo model)
     {
+        _lastModel = model;
         _suppressCallback = true;
         try
         {
@@ -80,6 +84,15 @@ public sealed partial class NetworkAdapterViewModel : ObservableObject
 
         OnPropertyChanged(nameof(LiveSpeedDisplay));
         OnPropertyChanged(nameof(LiveMbpsDisplay));
+        OnPropertyChanged(nameof(LinkSpeedDisplay));
+        OnPropertyChanged(nameof(LatencyDisplay));
+        OnPropertyChanged(nameof(HealthDisplay));
+    }
+
+    public void RefreshLocalizedProperties()
+    {
+        if (_lastModel is not null)
+            FriendlyType = _lastModel.FriendlyType;
         OnPropertyChanged(nameof(LinkSpeedDisplay));
         OnPropertyChanged(nameof(LatencyDisplay));
         OnPropertyChanged(nameof(HealthDisplay));

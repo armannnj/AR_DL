@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using AR_DL.Engine;
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,7 +10,10 @@ using Microsoft.Win32;
 
 namespace AR_DL.ViewModels;
 
-public sealed record OptionItem<T>(T Value, string Label);
+public sealed record OptionItem<T>(T Value, string Label)
+{
+    public override string ToString() => Label;
+}
 
 public sealed partial class AddDownloadViewModel : ObservableObject
 {
@@ -30,7 +34,7 @@ public sealed partial class AddDownloadViewModel : ObservableObject
 
     [ObservableProperty] private bool _isProbing;
     [ObservableProperty] private bool _probeCompleted;
-    [ObservableProperty] private string _probeSummary = "برای تشخیص حجم فایل، پشتیبانی Range و ETag دکمه بررسی لینک را بزنید.";
+    [ObservableProperty] private string _probeSummary = Loc.Get("Str_Add_ProbeDefault");
     [ObservableProperty] private long _probedTotalBytes = -1;
     [ObservableProperty] private bool _probedSupportsRange;
     [ObservableProperty] private string? _probedETag;
@@ -38,18 +42,18 @@ public sealed partial class AddDownloadViewModel : ObservableObject
 
     public ObservableCollection<OptionItem<ConnectionMode>> ConnectionModes { get; } =
     [
-        new(ConnectionMode.Auto, "Auto — تشخیص هوشمند بهترین تعداد (1 تا 32)"),
-        new(ConnectionMode.Fixed8, "8 کانکشن"),
-        new(ConnectionMode.Fixed16, "16 کانکشن"),
-        new(ConnectionMode.Fixed24, "24 کانکشن"),
-        new(ConnectionMode.Fixed32, "32 کانکشن")
+        new(ConnectionMode.Auto, Loc.Get("Str_Conn_AutoFull")),
+        new(ConnectionMode.Fixed8, Loc.Format("Str_Conn_FixedFmt", 8)),
+        new(ConnectionMode.Fixed16, Loc.Format("Str_Conn_FixedFmt", 16)),
+        new(ConnectionMode.Fixed24, Loc.Format("Str_Conn_FixedFmt", 24)),
+        new(ConnectionMode.Fixed32, Loc.Format("Str_Conn_FixedFmt", 32))
     ];
 
     public ObservableCollection<OptionItem<NetworkDispatchMode>> NetworkModes { get; } =
     [
-        new(NetworkDispatchMode.AutoBonding, "تجمیع خودکار همه شبکه‌های فعال (LAN + Wi-Fi + ...)"),
-        new(NetworkDispatchMode.ManualSelection, "انتخاب دستی کارت(های) شبکه"),
-        new(NetworkDispatchMode.SystemDefault, "پیش‌فرض ویندوز (بدون تجمیع)")
+        new(NetworkDispatchMode.AutoBonding, Loc.Get("Str_Net_AutoBondingAdd")),
+        new(NetworkDispatchMode.ManualSelection, Loc.Get("Str_Net_ManualFull")),
+        new(NetworkDispatchMode.SystemDefault, Loc.Get("Str_Net_SystemDefaultFull"))
     ];
 
     public ObservableCollection<string> AvailableQueues { get; } = [];
@@ -100,11 +104,11 @@ public sealed partial class AddDownloadViewModel : ObservableObject
             if (prefillTotalBytes > 0)
             {
                 ProbedTotalBytes = prefillTotalBytes;
-                ProbeSummary = $"دریافت‌شده از مرورگر داخلی | حجم تقریبی: {FormatHelper.FormatBytes(prefillTotalBytes)} | آماده دانلود چندکانکشنه ✓";
+                ProbeSummary = Loc.Format("Str_Add_FromBrowserSizeFmt", FormatHelper.FormatBytes(prefillTotalBytes));
             }
             else
             {
-                ProbeSummary = "دریافت‌شده از مرورگر داخلی AR_DL (به‌همراه کوکی و Referer نشست فعال) ✓";
+                ProbeSummary = Loc.Get("Str_Add_FromBrowser");
             }
         }
         // Auto-paste valid HTTP(S) URL from clipboard if enabled
@@ -153,12 +157,12 @@ public sealed partial class AddDownloadViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Url))
         {
-            ProbeSummary = "لطفاً ابتدا آدرس لینک دانلود را وارد کنید.";
+            ProbeSummary = Loc.Get("Str_Add_EnterUrlFirst");
             return;
         }
 
         IsProbing = true;
-        ProbeSummary = "در حال اتصال و بررسی پشتیبانی Range و ETag سرور...";
+        ProbeSummary = Loc.Get("Str_Add_Probing");
         try
         {
             var probe = await _manager.ProbeUrlAsync(Url.Trim(), Referer, userAgent: _capturedUserAgent, cookieHeader: _capturedCookieHeader);
@@ -173,13 +177,13 @@ public sealed partial class AddDownloadViewModel : ObservableObject
                 if (!string.IsNullOrWhiteSpace(probe.SuggestedFileName))
                     FileName = probe.SuggestedFileName;
 
-                string rangeText = probe.SupportsRange ? "پشتیبانی کامل از چندکانکشنه و تجمیع شبکه ✓" : "بدون پشتیبانی Range (تک‌کانکشنه)";
-                ProbeSummary = $"حجم: {FormatHelper.FormatBytes(probe.ContentLength)} | {rangeText}";
+                string rangeText = probe.SupportsRange ? Loc.Get("Str_Add_RangeSupported") : Loc.Get("Str_Add_RangeUnsupported");
+                ProbeSummary = Loc.Format("Str_Add_ProbeResultFmt", FormatHelper.FormatBytes(probe.ContentLength), rangeText);
             }
             else
             {
                 ProbeCompleted = false;
-                ProbeSummary = $"خطا در بررسی لینک: {probe.ErrorMessage}";
+                ProbeSummary = Loc.Format("Str_Add_ProbeErrFmt", probe.ErrorMessage ?? string.Empty);
             }
         }
         finally
@@ -193,7 +197,7 @@ public sealed partial class AddDownloadViewModel : ObservableObject
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "انتخاب پوشه ذخیره فایل نهایی",
+            Title = Loc.Get("Str_Add_BrowseSaveTitle"),
             InitialDirectory = Directory.Exists(SaveDirectory) ? SaveDirectory : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
         };
         if (dialog.ShowDialog() == true)
@@ -205,7 +209,7 @@ public sealed partial class AddDownloadViewModel : ObservableObject
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "انتخاب پوشه موقت و سرهم‌بندی قطعات (پیشنهاد: SSD)",
+            Title = Loc.Get("Str_Add_BrowseTempTitle"),
             InitialDirectory = Directory.Exists(TempDirectory) ? TempDirectory : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         };
         if (dialog.ShowDialog() == true)
@@ -222,7 +226,7 @@ public sealed partial class AddDownloadViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Url))
         {
-            MessageBox.Show("لطفاً آدرس دانلود معتبر وارد کنید.", "AR_DL", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Loc.Get("Str_Add_InvalidUrlWarn"), "AR_DL", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -252,7 +256,7 @@ public sealed partial class AddDownloadViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "خطا در افزودن دانلود", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, Loc.Get("Str_Add_ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

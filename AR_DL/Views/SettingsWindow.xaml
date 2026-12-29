@@ -1,12 +1,12 @@
 <Window x:Class="AR_DL.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="تنظیمات پیشرفته — AR_DL"
-        Width="780" Height="640"
-        MinWidth="680" MinHeight="560"
+        Title="{DynamicResource Str_SettingsWindowTitle}"
+        Width="860" Height="670"
+        MinWidth="760" MinHeight="580"
         WindowStartupLocation="CenterOwner"
         Style="{StaticResource AppWindowStyle}">
-    <Grid Margin="20" FlowDirection="RightToLeft">
+    <Grid Margin="20" FlowDirection="{DynamicResource AppFlowDirection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -21,8 +21,8 @@
                            Foreground="{StaticResource AccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="تنظیمات موتور و پلتفرم دانلود AR_DL" FontSize="17" FontWeight="Bold"/>
-                <TextBlock Text="پیکربندی مسیر سرهم‌بندی، موتور چندکانکشنه هوشمند، تجمیع شبکه‌ها و سلامت فایل"
+                <TextBlock Text="{DynamicResource Str_Set_HeaderTitle}" FontSize="17" FontWeight="Bold"/>
+                <TextBlock Text="{DynamicResource Str_Set_HeaderSub}"
                            FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
             </StackPanel>
         </StackPanel>
@@ -30,56 +30,78 @@
         <!-- Settings Tabs -->
         <TabControl Grid.Row="1">
 
-            <!-- Tab 1: Paths & Assembly -->
-            <TabItem Header="مسیرها و سرهم‌بندی">
+            <!-- Tab 1: General, Language & Paths -->
+            <TabItem Header="{DynamicResource Str_Set_TabGeneral}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
-                    <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
-                            BorderThickness="1" CornerRadius="12" Padding="18">
-                        <StackPanel>
-                            <TextBlock Text="محل ذخیره فایل نهایی (Default Download Directory)" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                            <Grid Margin="0,0,0,14">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Text="{Binding DefaultDownloadDirectory}" FlowDirection="LeftToRight"
-                                         FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
-                                <Button Grid.Column="1" Content="انتخاب پوشه" Command="{Binding BrowseDefaultDownloadDirCommand}"
-                                        Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
-                            </Grid>
+                    <StackPanel>
+                        <!-- Interface Language Card -->
+                        <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="#3338BDF8"
+                                BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="&#xF2B7;" FontFamily="{StaticResource IconFontFamily}" FontSize="15"
+                                               Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_LanguageSection}" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{DynamicResource Str_Set_LanguageLabel}" FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <ComboBox ItemsSource="{Binding AvailableLanguages}"
+                                          SelectedValue="{Binding SelectedLanguageCode}"
+                                          SelectedValuePath="Code"
+                                          DisplayMemberPath="DisplayLabel"
+                                          Height="38"/>
+                            </StackPanel>
+                        </Border>
 
-                            <TextBlock Text="محل موقت دانلود قطعات و سرهم‌بندی فایل (Temp &amp; Assembly Directory)" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <TextBlock Text="پیشنهاد حرفه‌ای: برای حداکثر سرعت سرهم‌بندی، پوشه موقت را روی درایو SSD/NVMe قرار دهید."
-                                       FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                            <Grid Margin="0,0,0,16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Text="{Binding TempAssemblyDirectory}" FlowDirection="LeftToRight"
-                                         FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
-                                <Button Grid.Column="1" Content="انتخاب پوشه" Command="{Binding BrowseTempAssemblyDirCommand}"
-                                        Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
-                            </Grid>
+                        <!-- Paths Card -->
+                        <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_Set_DefaultDirLabel}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding DefaultDownloadDirectory}" FlowDirection="LeftToRight"
+                                             FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource Str_Btn_BrowseFolder}" Command="{Binding BrowseDefaultDownloadDirCommand}"
+                                            Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
+                                </Grid>
 
-                            <CheckBox Content="دسته‌بندی خودکار پوشه‌ها بر اساس نوع فایل (فشرده، ویدیو، اسناد، برنامه‌ها...)"
-                                      IsChecked="{Binding OrganizeByCategoryFolders}" Margin="0,0,0,10"/>
-                            <CheckBox Content="جایگزینی خودکار فایل همنام در مقصد (در غیر اینصورت شماره‌گذاری خودکار انجام می‌شود)"
-                                      IsChecked="{Binding OverwriteExistingFiles}" Margin="0,0,0,10"/>
-                            <CheckBox Content="تشخیص خودکار لینک دانلود از کلیپ‌بورد هنگام باز کردن پنجره افزودن لینک"
-                                      IsChecked="{Binding AutoCaptureClipboardUrl}"/>
-                        </StackPanel>
-                    </Border>
+                                <TextBlock Text="{DynamicResource Str_Set_TempDirLabel}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{DynamicResource Str_Set_TempDirTip}"
+                                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding TempAssemblyDirectory}" FlowDirection="LeftToRight"
+                                             FontFamily="{StaticResource MonoFontFamily}" FontSize="12" Height="38"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource Str_Btn_BrowseFolder}" Command="{Binding BrowseTempAssemblyDirCommand}"
+                                            Style="{StaticResource SecondaryButton}" Height="38" Margin="8,0,0,0"/>
+                                </Grid>
+
+                                <CheckBox Content="{DynamicResource Str_Set_OrganizeCategory}"
+                                          IsChecked="{Binding OrganizeByCategoryFolders}" Margin="0,0,0,10"/>
+                                <CheckBox Content="{DynamicResource Str_Set_OverwriteFiles}"
+                                          IsChecked="{Binding OverwriteExistingFiles}" Margin="0,0,0,10"/>
+                                <CheckBox Content="{DynamicResource Str_Set_AutoClipboard}"
+                                          IsChecked="{Binding AutoCaptureClipboardUrl}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- Tab 2: Adaptive Engine & Connections -->
-            <TabItem Header="موتور هوشمند و اتصالات">
+            <TabItem Header="{DynamicResource Str_Set_TabEngine}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                     <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="18">
                         <StackPanel>
-                            <TextBlock Text="حالت پیش‌فرض کانکشن‌ها (Adaptive Connection Engine)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock Text="{DynamicResource Str_Set_DefaultConnLabel}" FontWeight="SemiBold" Margin="0,0,0,6"/>
                             <ComboBox ItemsSource="{Binding ConnectionModes}"
                                       SelectedValue="{Binding DefaultConnectionMode}"
                                       SelectedValuePath="Value"
@@ -92,11 +114,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="حداکثر دانلود همزمان" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_MaxConcurrentLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                     <TextBox Text="{Binding MaxConcurrentDownloads}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" Height="38"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="محدودیت سرعت سراسری (KB/s — صفر = نامحدود)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_SpeedLimitLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                     <TextBox Text="{Binding GlobalSpeedLimitKBps}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" Height="38"/>
                                 </StackPanel>
                             </Grid>
@@ -110,20 +132,20 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="تعداد تلاش مجدد (Retry)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_MaxRetryLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                     <TextBox Text="{Binding MaxRetryAttempts}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" Height="38"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="مهلت اتصال (ثانیه)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_TimeoutLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                     <TextBox Text="{Binding ConnectionTimeoutSeconds}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" Height="38"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="بافر I/O هر قطعه (KB)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_BufferSizeLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                                     <TextBox Text="{Binding BufferSizeKB}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" Height="38"/>
                                 </StackPanel>
                             </Grid>
 
-                            <TextBlock Text="User-Agent پیش‌فرض" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{DynamicResource Str_Set_UserAgentLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                             <TextBox Text="{Binding DefaultUserAgent}" FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" Height="38"/>
                         </StackPanel>
                     </Border>
@@ -131,19 +153,19 @@
             </TabItem>
 
             <!-- Tab 3: Multi-Network Bonding -->
-            <TabItem Header="تجمیع چند اینترنت (Multi-NIC)">
+            <TabItem Header="{DynamicResource Str_Set_TabMultiNic}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                     <StackPanel>
                         <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
                                 BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="استراتژی تجمیع شبکه‌ها" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBlock Text="{DynamicResource Str_Set_NetStrategyLabel}" FontWeight="SemiBold" Margin="0,0,0,6"/>
                                 <ComboBox ItemsSource="{Binding NetworkModes}"
                                           SelectedValue="{Binding DefaultNetworkMode}"
                                           SelectedValuePath="Value"
                                           DisplayMemberPath="Label" Height="38" Margin="0,0,0,12"/>
 
-                                <CheckBox Content="انتقال خودکار قطعات به شبکه سالم دیگر هنگام افت سرعت یا قطع شدن یکی از اینترنت‌ها (Failover)"
+                                <CheckBox Content="{DynamicResource Str_Set_AutoFailover}"
                                           IsChecked="{Binding AutoFailoverOnNetworkDrop}" Margin="0,0,0,14"/>
 
                                 <Grid Margin="0,0,0,10">
@@ -151,9 +173,9 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="کارت‌های شبکه فیزیکی و اینترنت‌دار (LAN / Wi-Fi / 4G-5G)"
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource Str_Set_PhysicalNicsLabel}"
                                                FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                    <Button Grid.Column="1" Content="بروزرسانی شبکه‌ها" Command="{Binding RefreshAdaptersCommand}"
+                                    <Button Grid.Column="1" Content="{DynamicResource Str_Set_RefreshNicsBtn}" Command="{Binding RefreshAdaptersCommand}"
                                             Style="{StaticResource SecondaryButton}" Padding="12,5"/>
                                 </Grid>
 
@@ -178,7 +200,7 @@
                                                         </StackPanel>
                                                         <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
-                                                    <StackPanel Grid.Column="2" HorizontalAlignment="Left">
+                                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right">
                                                         <TextBlock Text="{Binding LocalIpAddress}" FlowDirection="LeftToRight"
                                                                    FontFamily="{StaticResource MonoFontFamily}" Foreground="{StaticResource AccentEmeraldBrush}" FontSize="12"/>
                                                         <TextBlock Text="{Binding LinkSpeedDisplay}" FlowDirection="LeftToRight"
@@ -195,10 +217,10 @@
                         <!-- Technical architecture clarity card -->
                         <Border Background="#161E31" BorderBrush="#336366F1" BorderThickness="1" CornerRadius="10" Padding="14">
                             <StackPanel>
-                                <TextBlock Text="نکته فنی معماری تجمیع اینترنت (Multi-NIC Segment Bonding vs Single-TCP WAN Bonding)"
+                                <TextBlock Text="{DynamicResource Str_Set_TechNoteTitle}"
                                            FontWeight="SemiBold" Foreground="#A5B4FC" FontSize="12.5" Margin="0,0,0,4"/>
                                 <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" LineHeight="20"
-                                           Text="در این موتور، قطعات فایل (HTTP Range) از طریق Socket.Bind روی IP محلی هر کارت شبکه (مانند Ethernet + Wi-Fi) پخش شده و سرعت واقعی دانلود فایل‌های چندکانکشنه را بدون نیاز به سرور واسط با هم جمع می‌کند. برای تجمیع یک اتصال TCP واحد بدون Range، زیرساخت تونل چندمسیره/MPTCP با سرور واسط جداگانه طراحی می‌شود تا محدودیت آن تأثیری بر سرعت موتور Multi-NIC نداشته باشد."/>
+                                           Text="{DynamicResource Str_Set_TechNoteBody}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -206,27 +228,27 @@
             </TabItem>
 
             <!-- Tab 4: Integrity & SHA-256 -->
-            <TabItem Header="سلامت فایل و SHA-256">
+            <TabItem Header="{DynamicResource Str_Set_TabIntegrity}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                     <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1" CornerRadius="12" Padding="18">
                         <StackPanel>
-                            <TextBlock Text="حفاظت کامل از سلامت فایل و جلوگیری از خرابی داده‌ها" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,12"/>
+                            <TextBlock Text="{DynamicResource Str_Set_IntegrityHeader}" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,12"/>
 
-                            <CheckBox Content="محاسبه خودکار SHA-256 همزمان با سرهم‌بندی قطعات (Streaming Zero-Overhead)"
+                            <CheckBox Content="{DynamicResource Str_Set_VerifySha}"
                                       IsChecked="{Binding VerifyIntegrityAndSha256}" Margin="0,0,0,12"/>
-                            <CheckBox Content="کنترل دقیق ETag و Last-Modified (جلوگیری از ترکیب دو نسخه متفاوت فایل در ادامه دانلود)"
+                            <CheckBox Content="{DynamicResource Str_Set_StrictETag}"
                                       IsChecked="{Binding StrictETagValidation}" Margin="0,0,0,12"/>
-                            <CheckBox Content="پاکسازی خودکار فایل‌های موقت قطعات پس از سرهم‌بندی و انتقال موفق فایل نهایی"
+                            <CheckBox Content="{DynamicResource Str_Set_DeleteTemp}"
                                       IsChecked="{Binding DeleteTempFilesAfterAssembly}" Margin="0,0,0,16"/>
 
                             <Border Background="#1410B981" BorderBrush="#3310B981" BorderThickness="1" CornerRadius="10" Padding="14">
                                 <StackPanel>
-                                    <TextBlock Text="تضمین‌های لایه Integrity در AR_DL:" FontWeight="SemiBold" Foreground="#6EE7B7" Margin="0,0,0,6"/>
-                                    <TextBlock Text="• ذخیره هر قطعه در فایل موقت مستقل (seg_XXXX.part) و ثبت وضعیت در SQLite WAL" FontSize="12" Foreground="#D1FAE5" Margin="0,2"/>
-                                    <TextBlock Text="• تطبیق خودکار بایت‌های دیسک پس از بسته شدن ناگهانی برنامه برای ادامه بی‌نقص" FontSize="12" Foreground="#D1FAE5" Margin="0,2"/>
-                                    <TextBlock Text="• بررسی پیوستگی دقیق محدوده بایت‌ها (بدون شکاف و همپوشانی) پیش از سرهم‌بندی" FontSize="12" Foreground="#D1FAE5" Margin="0,2"/>
-                                    <TextBlock Text="• انتقال اتمیک فایل نهایی به پوشه مقصد فقط پس از تکمیل و تأیید موفق سلامت" FontSize="12" Foreground="#D1FAE5" Margin="0,2"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_GuaranteesTitle}" FontWeight="SemiBold" Foreground="#6EE7B7" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_Guarantee1}" FontSize="12" Foreground="#D1FAE5" Margin="0,2" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_Guarantee2}" FontSize="12" Foreground="#D1FAE5" Margin="0,2" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_Guarantee3}" FontSize="12" Foreground="#D1FAE5" Margin="0,2" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_Set_Guarantee4}" FontSize="12" Foreground="#D1FAE5" Margin="0,2" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -235,7 +257,7 @@
             </TabItem>
 
             <!-- Tab 5: Chrome & Firefox Browser Extensions -->
-            <TabItem Header="افزونه کروم و فایرفاکس">
+            <TabItem Header="{DynamicResource Str_Set_TabExtensions}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
                     <StackPanel>
                         <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -247,15 +269,16 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="افزونه رسمی مرورگرهای Chrome / Edge / Brave و Firefox" FontWeight="Bold" FontSize="13.5"/>
-                                        <TextBlock Text="رهگیری خودکار دانلودها + گزینه کلیک‌راست «Download with AR_DL» روی هر لینک، ویدیو و فایل"
+                                        <TextBlock Text="{DynamicResource Str_Set_ExtHeader}" FontWeight="Bold" FontSize="13.5"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_ExtSub}"
                                                    FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                     </StackPanel>
                                     <Border Grid.Column="1" Background="#1610B981" BorderBrush="#3310B981" BorderThickness="1"
                                             CornerRadius="8" Padding="10,5" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding BridgeEndpointDisplay, StringFormat=درگاه فعال: {0}}"
-                                                   FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}"
-                                                   FontSize="11" Foreground="#6EE7B7"/>
+                                        <TextBlock FontFamily="{StaticResource MonoFontFamily}" FontSize="11" Foreground="#6EE7B7">
+                                            <Run Text="{DynamicResource Str_Set_BridgeActivePrefix}"/>
+                                            <Run Text="{Binding BridgeEndpointDisplay, Mode=OneWay}"/>
+                                        </TextBlock>
                                     </Border>
                                 </Grid>
 
@@ -268,15 +291,15 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="۱. نصب در Google Chrome / Microsoft Edge / Brave"
+                                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Set_ChromeTitle}"
                                                        FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="1" Content="باز کردن پوشه افزونه Chrome"
+                                            <Button Grid.Column="1" Content="{DynamicResource Str_Set_OpenChromeFolder}"
                                                     Command="{Binding OpenChromeExtensionFolderCommand}"
                                                     Style="{StaticResource PrimaryAccentButton}" Padding="12,5" FontSize="11.5"/>
                                         </Grid>
-                                        <TextBlock Text="• در مرورگر وارد آدرس chrome://extensions (یا edge://extensions) شوید." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                        <TextBlock Text="• گزینه Developer mode (حالت توسعه‌دهنده) را روشن کنید." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                        <TextBlock Text="• روی Load unpacked کلیک کرده و پوشه زیر را انتخاب کنید:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,5"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_ChromeStep1}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_ChromeStep2}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_ChromeStep3}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,5"/>
                                         <TextBox Text="{Binding ChromeExtensionPath, Mode=OneWay}" IsReadOnly="True"
                                                  FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" Height="34"/>
                                     </StackPanel>
@@ -291,22 +314,22 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="۲. نصب در Mozilla Firefox"
+                                            <TextBlock Grid.Column="0" Text="{DynamicResource Str_Set_FirefoxTitle}"
                                                        FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="1" Content="باز کردن پوشه افزونه Firefox"
+                                            <Button Grid.Column="1" Content="{DynamicResource Str_Set_OpenFirefoxFolder}"
                                                     Command="{Binding OpenFirefoxExtensionFolderCommand}"
                                                     Style="{StaticResource SecondaryButton}" Padding="12,5" FontSize="11.5"/>
                                         </Grid>
-                                        <TextBlock Text="• در فایرفاکس وارد آدرس about:debugging#/runtime/this-firefox شوید." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                        <TextBlock Text="• روی Load Temporary Add-on کلیک کرده و فایل manifest.json پوشه زیر را انتخاب کنید:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,5"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_FirefoxStep1}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
+                                        <TextBlock Text="{DynamicResource Str_Set_FirefoxStep2}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,5"/>
                                         <TextBox Text="{Binding FirefoxExtensionPath, Mode=OneWay}" IsReadOnly="True"
                                                  FlowDirection="LeftToRight" FontFamily="{StaticResource MonoFontFamily}" FontSize="11.5" Height="34"/>
                                     </StackPanel>
                                 </Border>
 
-                                <Button Content="ثبت مجدد پروتکل ardl:// برای اجرای خودکار برنامه از مرورگر"
+                                <Button Content="{DynamicResource Str_Set_RegisterProtocolBtn}"
                                         Command="{Binding RegisterProtocolCommand}"
-                                        Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Padding="14,6"/>
+                                        Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Padding="14,6"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -316,9 +339,9 @@
 
         <!-- Footer -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
-            <Button Content="ذخیره تنظیمات" Command="{Binding SaveCommand}"
+            <Button Content="{DynamicResource Str_Set_SaveBtn}" Command="{Binding SaveCommand}"
                     Style="{StaticResource PrimaryAccentButton}" MinWidth="135" Height="40" Margin="0,0,10,0"/>
-            <Button Content="انصراف" Command="{Binding CancelCommand}"
+            <Button Content="{DynamicResource Str_Btn_Cancel}" Command="{Binding CancelCommand}"
                     Style="{StaticResource SecondaryButton}" MinWidth="95" Height="40"/>
         </StackPanel>
     </Grid>

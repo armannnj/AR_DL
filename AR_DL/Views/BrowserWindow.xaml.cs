@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AR_DL.Engine;
+using AR_DL.Localization;
 using AR_DL.Models;
 using AR_DL.ViewModels;
 using Microsoft.Web.WebView2.Core;
@@ -131,7 +132,7 @@ public partial class BrowserWindow : Window
         }
         catch (Exception ex)
         {
-            InitStatusOverlay.Text = $"خطا در راه‌اندازی WebView2 Runtime:\n{ex.Message}\nلطفاً از نصب Microsoft Edge WebView2 مطمئن شوید.";
+            InitStatusOverlay.Text = Loc.Format("Str_Brw_WebViewErrFmt", ex.Message);
             InitStatusOverlay.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FDA4AF"));
         }
     }
@@ -165,7 +166,7 @@ public partial class BrowserWindow : Window
         {
             tab.Title = "Error";
             tab.IsLoading = false;
-            BrowserStatusText.Text = $"خطا در ایجاد تب: {ex.Message}";
+            BrowserStatusText.Text = Loc.Format("Str_Brw_TabErrFmt", ex.Message);
         }
     }
 
@@ -262,7 +263,7 @@ public partial class BrowserWindow : Window
                 {
                     SyncToolbarWithActiveTab();
                     BrowserStatusText.Text = args.IsSuccess
-                        ? "صفحه آماده است — هر لینک دانلودی را بزنید به موتور AR_DL ارسال می‌شود."
+                        ? Loc.Get("Str_Brw_PageReady")
                         : $"Navigation error ({args.WebErrorStatus})";
                 }
             });
@@ -293,7 +294,7 @@ public partial class BrowserWindow : Window
                  targetUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
             {
                 var customItem = core.Environment.CreateContextMenuItem(
-                    "⚡ دانلود با موتور پرسرعت AR_DL",
+                    Loc.Get("Str_Brw_ContextDownload"),
                     null,
                     CoreWebView2ContextMenuItemKind.Command);
 
@@ -388,13 +389,13 @@ public partial class BrowserWindow : Window
                         customCookieHeader: cookieHeader);
 
                     _interceptedCount++;
-                    DownloadsBadgeText.Text = $"لیست دانلودها ({_interceptedCount})";
-                    BrowserStatusText.Text = $"✓ به موتور پرسرعت AR_DL اضافه شد و دانلود آغاز گردید: {item.FileName}";
+                    DownloadsBadgeText.Text = $"{Loc.Get("Str_Brw_DownloadsList")} ({_interceptedCount})";
+                    BrowserStatusText.Text = Loc.Format("Str_Brw_AddedAndStartedFmt", item.FileName);
                     OpenInterceptedBtn.Visibility = Visibility.Visible;
                 }
                 catch (Exception ex)
                 {
-                    BrowserStatusText.Text = $"خطا در افزودن دانلود: {ex.Message}";
+                    BrowserStatusText.Text = Loc.Format("Str_Brw_AddErrFmt", ex.Message);
                 }
             }
             else
@@ -412,8 +413,8 @@ public partial class BrowserWindow : Window
                 if (dlg.ShowDialog() == true)
                 {
                     _interceptedCount++;
-                    DownloadsBadgeText.Text = $"لیست دانلودها ({_interceptedCount})";
-                    BrowserStatusText.Text = $"✓ فایل «{vm.FileName}» به لیست دانلود AR_DL اضافه شد.";
+                    DownloadsBadgeText.Text = $"{Loc.Get("Str_Brw_DownloadsList")} ({_interceptedCount})";
+                    BrowserStatusText.Text = Loc.Format("Str_Brw_AddedToListFmt", vm.FileName);
                     OpenInterceptedBtn.Visibility = Visibility.Visible;
                 }
             }
@@ -616,7 +617,7 @@ public partial class BrowserWindow : Window
         if (!string.IsNullOrWhiteSpace(AddressBox.Text))
         {
             Clipboard.SetText(AddressBox.Text);
-            BrowserStatusText.Text = "آدرس صفحه در کلیپ‌بورد کپی شد.";
+            BrowserStatusText.Text = Loc.Get("Str_Brw_UrlCopied");
         }
     }
 
@@ -626,7 +627,7 @@ public partial class BrowserWindow : Window
 
         try
         {
-            BrowserStatusText.Text = "در حال اسکن DOM صفحه برای یافتن لینک‌های فایل، ویدیو و صدا...";
+            BrowserStatusText.Text = Loc.Get("Str_Brw_ScanningDom");
             const string script = """
                 (() => {
                     const exts = ['.zip','.rar','.7z','.iso','.tar','.gz','.exe','.msi','.apk','.pdf','.mp4','.mkv','.avi','.mov','.webm','.mp3','.flac','.wav','.m3u8'];
@@ -653,18 +654,18 @@ public partial class BrowserWindow : Window
 
             if (urls.Count == 0)
             {
-                BrowserStatusText.Text = "لینک فایل مستقیمی در DOM این صفحه پیدا نشد (برای فایل‌های با دکمه دانلود کافیست مستقیم روی دکمه کلیک کنید).";
+                BrowserStatusText.Text = Loc.Get("Str_Brw_NoDirectLinks");
                 return;
             }
 
-            BrowserStatusText.Text = $"{urls.Count} لینک قابل دانلود از صفحه استخراج شد.";
+            BrowserStatusText.Text = Loc.Format("Str_Brw_ExtractedCountFmt", urls.Count);
             var grabVm = new BatchGrabberViewModel(_manager, urls, _activeTab.Title);
             var grabWin = new BatchGrabberWindow(grabVm) { Owner = this };
             grabWin.ShowDialog();
         }
         catch (Exception ex)
         {
-            BrowserStatusText.Text = $"خطا در استخراج لینک‌های صفحه: {ex.Message}";
+            BrowserStatusText.Text = Loc.Format("Str_Brw_ExtractErrFmt", ex.Message);
         }
     }
 
@@ -725,14 +726,14 @@ public partial class BrowserWindow : Window
         if (existing is not null)
         {
             _bookmarks.Remove(existing);
-            BrowserStatusText.Text = "از نشانک‌ها حذف شد.";
+            BrowserStatusText.Text = Loc.Get("Str_Brw_BookmarkRemoved");
         }
         else
         {
             string title = string.IsNullOrWhiteSpace(_activeTab.Title) ? _activeTab.Url : _activeTab.Title;
             if (title.Length > 26) title = title[..26] + "…";
             _bookmarks.Add(new BrowserBookmark { Title = title, Url = _activeTab.Url });
-            BrowserStatusText.Text = $"به نشانک‌ها اضافه شد: {title}";
+            BrowserStatusText.Text = Loc.Format("Str_Brw_BookmarkAddedFmt", title);
         }
 
         BookmarkStore.Save(_bookmarks);

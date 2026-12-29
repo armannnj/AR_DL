@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using AR_DL.Engine.Network;
+using AR_DL.Localization;
 using AR_DL.ViewModels;
 using AR_DL.Views;
 
@@ -20,7 +21,13 @@ public partial class MainWindow : Window
         DataContext = viewModel;
 
         StateChanged += OnWindowStateChanged;
-        Closed += (_, _) => _browserWindow?.Close();
+        Closed += (_, _) =>
+        {
+            LocalizationService.LanguageChanged -= OnLanguageChanged;
+            _browserWindow?.Close();
+        };
+        LocalizationService.LanguageChanged += OnLanguageChanged;
+        RefreshDataGridColumnHeaders();
 
         _viewModel.RequestAddDownloadDialog += OpenAddDownloadDialog;
         _viewModel.RequestBrowserWindow += OpenBrowserWindow;
@@ -38,6 +45,35 @@ public partial class MainWindow : Window
             _extensionBridge.DownloadRequested += payload => Dispatcher.BeginInvoke(() => HandleExternalDownloadRequest(payload));
             _extensionBridge.BatchRequested += payload => Dispatcher.BeginInvoke(() => HandleExternalBatchRequest(payload));
             _extensionBridge.FocusRequested += () => Dispatcher.BeginInvoke(BringWindowToFront);
+        }
+    }
+
+    private void OnLanguageChanged(LanguageOption _)
+    {
+        Dispatcher.BeginInvoke(RefreshDataGridColumnHeaders);
+    }
+
+    private void RefreshDataGridColumnHeaders()
+    {
+        if (DownloadsGrid.Columns.Count >= 7)
+        {
+            DownloadsGrid.Columns[0].Header = Loc.Get("Str_Col_FileName");
+            DownloadsGrid.Columns[1].Header = Loc.Get("Str_Col_Size");
+            DownloadsGrid.Columns[2].Header = Loc.Get("Str_Col_StatusProgress");
+            DownloadsGrid.Columns[3].Header = Loc.Get("Str_Col_Speed");
+            DownloadsGrid.Columns[4].Header = Loc.Get("Str_Col_Eta");
+            DownloadsGrid.Columns[5].Header = Loc.Get("Str_Col_ConnNetwork");
+            DownloadsGrid.Columns[6].Header = Loc.Get("Str_Col_LastDate");
+        }
+
+        if (SegmentsGrid.Columns.Count >= 6)
+        {
+            SegmentsGrid.Columns[0].Header = Loc.Get("Str_SegCol_Segment");
+            SegmentsGrid.Columns[1].Header = Loc.Get("Str_SegCol_ByteRange");
+            SegmentsGrid.Columns[2].Header = Loc.Get("Str_SegCol_Progress");
+            SegmentsGrid.Columns[3].Header = Loc.Get("Str_SegCol_Network");
+            SegmentsGrid.Columns[4].Header = Loc.Get("Str_SegCol_Speed");
+            SegmentsGrid.Columns[5].Header = Loc.Get("Str_SegCol_Status");
         }
     }
 
@@ -65,11 +101,11 @@ public partial class MainWindow : Window
                     startImmediately: true,
                     customUserAgent: payload.UserAgent,
                     customCookieHeader: payload.Cookies);
-                _viewModel.StatusBarMessage = $"✓ از افزونه {payload.SourceBrowser ?? "مرورگر"} دریافت و آغاز شد: {item.FileName}";
+                _viewModel.StatusBarMessage = Loc.Format("Str_Msg_ExtReceivedFmt", payload.SourceBrowser ?? "Browser", item.FileName);
             }
             catch (Exception ex)
             {
-                _viewModel.StatusBarMessage = $"خطا در دریافت لینک از افزونه: {ex.Message}";
+                _viewModel.StatusBarMessage = Loc.Format("Str_Msg_ExtErrorFmt", ex.Message);
             }
             return;
         }
@@ -190,12 +226,8 @@ public partial class MainWindow : Window
     {
         MessageBox.Show(
             this,
-            "AR_DL — پلتفرم مدرن و فوق‌سریع دانلود ویندوز\n\n" +
-            "• موتور چندکانکشنه هوشمند (Auto / 8 / 16 / 24 / 32) با Adaptive Engine\n" +
-            "• تجمیع چند اینترنت (Multi-NIC Segment Dispatch) روی LAN / Wi-Fi / 4G-5G\n" +
-            "• تضمین کامل سلامت فایل: قطعات مستقل، کنترل ETag/Last-Modified، سرهم‌بندی ایمن و SHA-256\n" +
-            "• ذخیره‌سازی تاریخچه، صف‌ها و وضعیت قطعات در SQLite (WAL)",
-            "درباره AR_DL",
+            Loc.Get("Str_About_Body"),
+            Loc.Get("Str_About_Title"),
             MessageBoxButton.OK,
             MessageBoxImage.Information);
     }

@@ -9,10 +9,16 @@
     <UseWindowsForms>false</UseWindowsForms>
     <AssemblyName>AR_DL</AssemblyName>
     <RootNamespace>AR_DL</RootNamespace>
-    <ApplicationTitle>AR_DL - مدیر دانلود حرفه‌ای</ApplicationTitle>
-    <Version>1.0.0</Version>
-    <Authors>AR_DL</Authors>
+    <ApplicationTitle>AR_DL — Modern Multi-Network Download Engine</ApplicationTitle>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <Authors>Arman (armannnj)</Authors>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\app-logo.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />

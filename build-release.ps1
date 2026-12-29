@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -56,11 +56,14 @@ Copy-Item $FirefoxZip $FirefoxXpi -Force
 Write-Host "==> 4. Compiling Windows Graphical Setup Installer (.exe)..." -ForegroundColor Cyan
 $Csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $SetupExe = Join-Path $DistDir "AR_DL-Setup-v$Version-win-x64.exe"
+$AppIcon = Join-Path $RepoRoot "AR_DL\Assets\app-icon.ico"
+$AppLogo = Join-Path $RepoRoot "AR_DL\Assets\app-logo.png"
 & $Csc `
     /nologo `
     /target:winexe `
     /optimize+ `
     /platform:anycpu `
+    "/win32icon:$AppIcon" `
     /out:$SetupExe `
     /r:System.dll `
     /r:System.Core.dll `
@@ -70,6 +73,7 @@ $SetupExe = Join-Path $DistDir "AR_DL-Setup-v$Version-win-x64.exe"
     /r:System.IO.Compression.FileSystem.dll `
     /r:Microsoft.CSharp.dll `
     "/resource:$PortableZip,AR_DL.payload.zip" `
+    "/resource:$AppLogo,AR_DL.logo.png" `
     (Join-Path $RepoRoot "installer\SetupWizard.cs")
 if ($LASTEXITCODE -ne 0) { throw "Setup installer compilation failed" }
 

@@ -39,13 +39,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Compact Brand Emblem (Top-Left) -->
-                    <Border Grid.Column="0" Width="26" Height="26" CornerRadius="7"
-                            Background="{StaticResource PrimaryAccentGradient}" VerticalAlignment="Center" Margin="2,0,10,0"
-                            ToolTip="مرورگر داخلی AR_DL">
-                        <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFontFamily}" FontSize="13" Foreground="White"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <!-- Compact Brand Logo (Top-Left) -->
+                    <Image Grid.Column="0" Source="{StaticResource AppLogoImage}" Width="24" Height="24"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="4,0,10,0"
+                           ToolTip="{DynamicResource Str_Brw_BrandTip}"/>
 
                     <!-- Scrollable Tabs Strip (Left-to-Right) -->
                     <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
@@ -134,11 +131,11 @@
                     <!-- Switch to Main Downloader Button -->
                     <Button Grid.Column="2" Click="OnShowMainDownloaderClick" Style="{StaticResource SecondaryButton}"
                             Height="28" Padding="10,2" Margin="6,0,8,0" VerticalAlignment="Center"
-                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="نمایش پنجره اصلی لیست دانلودها">
-                        <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft">
+                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource Str_Brw_DownloadsListTip}">
+                        <StackPanel Orientation="Horizontal" FlowDirection="{DynamicResource AppFlowDirection}">
                             <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFontFamily}" FontSize="11.5"
                                        Foreground="{StaticResource AccentEmeraldBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="DownloadsBadgeText" Text="لیست دانلودها" FontSize="11.5" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="DownloadsBadgeText" Text="{DynamicResource Str_Brw_DownloadsList}" FontSize="11.5" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 
@@ -218,26 +215,26 @@
                     <!-- Right: AR_DL Integration Chips + Link Sniffer + Browser Tools -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Background="#1610B981" BorderBrush="#3310B981" BorderThickness="1" CornerRadius="16"
-                                Padding="9,4" Margin="0,0,6,0" FlowDirection="RightToLeft">
-                            <CheckBox x:Name="AutoInterceptCheckBox" IsChecked="True" Content="رهگیری خودکار AR_DL"
+                                Padding="9,4" Margin="0,0,6,0" FlowDirection="{DynamicResource AppFlowDirection}">
+                            <CheckBox x:Name="AutoInterceptCheckBox" IsChecked="True" Content="{DynamicResource Str_Brw_AutoIntercept}"
                                       FontSize="11.5" Foreground="#6EE7B7"
-                                      ToolTip="تمام دانلودهای این مرورگر بدون نیاز به افزونه مستقیم به موتور پرسرعت AR_DL منتقل می‌شوند"/>
+                                      ToolTip="{DynamicResource Str_Brw_AutoInterceptTip}"/>
                         </Border>
 
                         <Border Background="#1638BDF8" BorderBrush="#3338BDF8" BorderThickness="1" CornerRadius="16"
-                                Padding="9,4" Margin="0,0,6,0" FlowDirection="RightToLeft">
-                            <CheckBox x:Name="InstantStartCheckBox" IsChecked="False" Content="شروع فوری"
+                                Padding="9,4" Margin="0,0,6,0" FlowDirection="{DynamicResource AppFlowDirection}">
+                            <CheckBox x:Name="InstantStartCheckBox" IsChecked="False" Content="{DynamicResource Str_Brw_InstantStart}"
                                       FontSize="11.5" Foreground="#BAE6FD"
-                                      ToolTip="در صورت فعال بودن، بدون پنجره تأیید بلافاصله دانلود آغاز می‌شود"/>
+                                      ToolTip="{DynamicResource Str_Brw_InstantStartTip}"/>
                         </Border>
 
                         <Button Click="OnSniffPageLinksClick" Style="{StaticResource PrimaryAccentButton}"
                                 Height="32" Padding="11,0" Margin="0,0,6,0"
-                                ToolTip="استخراج تمامی لینک‌های فایل، ویدیو و صدا از صفحه فعلی">
-                            <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft">
+                                ToolTip="{DynamicResource Str_Brw_SniffLinksTip}">
+                            <StackPanel Orientation="Horizontal" FlowDirection="{DynamicResource AppFlowDirection}">
                                 <TextBlock Text="&#xE8B5;" FontFamily="{StaticResource IconFontFamily}" FontSize="12.5"
                                            VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <TextBlock Text="استخراج لینک‌ها" FontSize="11.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource Str_Brw_SniffLinks}" FontSize="11.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -285,9 +282,9 @@
                                             </ControlTemplate>
                                         </Button.Template>
                                         <Button.ContextMenu>
-                                            <ContextMenu FlowDirection="RightToLeft">
-                                                <MenuItem Header="باز کردن در تب جدید" Click="OnBookmarkOpenNewTabClick" Tag="{Binding}"/>
-                                                <MenuItem Header="حذف نشانک" Click="OnBookmarkDeleteClick" Tag="{Binding}" Foreground="#FDA4AF"/>
+                                            <ContextMenu FlowDirection="{DynamicResource AppFlowDirection}">
+                                                <MenuItem Header="{DynamicResource Str_Brw_OpenInNewTab}" Click="OnBookmarkOpenNewTabClick" Tag="{Binding}"/>
+                                                <MenuItem Header="{DynamicResource Str_Brw_DeleteBookmark}" Click="OnBookmarkDeleteClick" Tag="{Binding}" Foreground="#FDA4AF"/>
                                             </ContextMenu>
                                         </Button.ContextMenu>
                                         <StackPanel Orientation="Horizontal">
@@ -308,7 +305,7 @@
 
             <!-- ==================== ROW 3: Chromium WebView2 Viewport ==================== -->
             <Grid x:Name="WebViewHostGrid" Grid.Row="3" Background="#0B0F17">
-                <TextBlock x:Name="InitStatusOverlay" Text="Initializing Chromium Browser Engine..."
+                <TextBlock x:Name="InitStatusOverlay" Text="{DynamicResource Str_Brw_InitOverlay}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5"/>
             </Grid>
@@ -323,15 +320,15 @@
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" Background="#2010B981" CornerRadius="5" Padding="8,2" Margin="0,0,10,0" VerticalAlignment="Center">
-                        <TextBlock Text="AR_DL Engine Active" FontSize="10.5" FontWeight="SemiBold" Foreground="#6EE7B7"/>
+                        <TextBlock Text="{DynamicResource Str_Brw_EngineActive}" FontSize="10.5" FontWeight="SemiBold" Foreground="#6EE7B7"/>
                     </Border>
 
                     <TextBlock x:Name="BrowserStatusText" Grid.Column="1"
-                               Text="آماده وب‌گردی — روی هر لینک دانلود کلیک کنید تا مستقیم با AR_DL دانلود شود."
+                               Text="{DynamicResource Str_Brw_ReadyStatus}"
                                FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
 
-                    <Button x:Name="OpenInterceptedBtn" Grid.Column="2" Content="مشاهده در دانلود منیجر"
+                    <Button x:Name="OpenInterceptedBtn" Grid.Column="2" Content="{DynamicResource Str_Brw_ViewInManager}"
                             Click="OnShowMainDownloaderClick" Style="{StaticResource SecondaryButton}"
                             Padding="9,2" FontSize="11" Height="22" Visibility="Collapsed"/>
                 </Grid>

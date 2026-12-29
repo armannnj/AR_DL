@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.NetworkInformation;
+using AR_DL.Localization;
 
 namespace AR_DL.Models;
 
@@ -32,14 +33,14 @@ public sealed class NetworkAdapterInfo
 
     public string FriendlyType => ((int)InterfaceType) switch
     {
-        53 => "VPN / تانل (TUN)",
+        53 => Loc.Get("Str_Nic_TypeVpnTun"),
         _ => InterfaceType switch
         {
-            NetworkInterfaceType.Ethernet or NetworkInterfaceType.FastEthernetT or NetworkInterfaceType.GigabitEthernet => "LAN / اترنت",
-            NetworkInterfaceType.Wireless80211 => "Wi-Fi / وای‌فای",
-            NetworkInterfaceType.Wwanpp or NetworkInterfaceType.Wwanpp2 => "موبایل / 4G-5G",
-            NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel => "VPN / تانل",
-            _ => "شبکه مجازی / VPN"
+            NetworkInterfaceType.Ethernet or NetworkInterfaceType.FastEthernetT or NetworkInterfaceType.GigabitEthernet => Loc.Get("Str_Nic_TypeLan"),
+            NetworkInterfaceType.Wireless80211 => Loc.Get("Str_Nic_TypeWifi"),
+            NetworkInterfaceType.Wwanpp or NetworkInterfaceType.Wwanpp2 => Loc.Get("Str_Nic_TypeMobile"),
+            NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel => Loc.Get("Str_Nic_TypeVpn"),
+            _ => Loc.Get("Str_Nic_TypeVirtual")
         }
     };
 

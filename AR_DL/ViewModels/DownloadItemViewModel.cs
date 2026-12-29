@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using AR_DL.Localization;
 using AR_DL.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -34,7 +35,7 @@ public sealed partial class DownloadItemViewModel : ObservableObject
     [ObservableProperty] private int _activeConnections;
     [ObservableProperty] private int _optimalConnections;
     [ObservableProperty] private NetworkDispatchMode _networkMode;
-    [ObservableProperty] private string _activeNetworksSummary = "پیش‌فرض";
+    [ObservableProperty] private string _activeNetworksSummary = Loc.Get("Str_Net_DefaultShort");
 
     [ObservableProperty] private string? _expectedSha256;
     [ObservableProperty] private string? _computedSha256;
@@ -52,7 +53,7 @@ public sealed partial class DownloadItemViewModel : ObservableObject
         ? (Status == DownloadStatus.Completed
             ? FormatHelper.FormatBytes(TotalBytes)
             : $"{FormatHelper.FormatBytes(DownloadedBytes)} / {FormatHelper.FormatBytes(TotalBytes)}")
-        : (DownloadedBytes > 0 ? FormatHelper.FormatBytes(DownloadedBytes) : "نامشخص");
+        : (DownloadedBytes > 0 ? FormatHelper.FormatBytes(DownloadedBytes) : Loc.Get("Str_Unknown"));
 
     public string SpeedDisplay => Status == DownloadStatus.Downloading
         ? FormatHelper.FormatSpeed(SpeedBytesPerSec)
@@ -82,11 +83,11 @@ public sealed partial class DownloadItemViewModel : ObservableObject
 
     public string IntegrityDisplay => IntegrityStatus switch
     {
-        IntegrityState.Verified => "تأیید شده ✓",
-        IntegrityState.HashMismatch => "عدم تطابق SHA-256 ✕",
-        IntegrityState.VersionChanged => "تغییر نسخه سرور !",
-        IntegrityState.SegmentCorrupted => "خطای قطعه ✕",
-        _ => Status == DownloadStatus.Completed ? "تکمیل شده" : "در انتظار تکمیل"
+        IntegrityState.Verified => Loc.Get("Str_Int_Verified"),
+        IntegrityState.HashMismatch => Loc.Get("Str_Int_HashMismatch"),
+        IntegrityState.VersionChanged => Loc.Get("Str_Int_VersionChanged"),
+        IntegrityState.SegmentCorrupted => Loc.Get("Str_Int_SegmentCorrupted"),
+        _ => Status == DownloadStatus.Completed ? Loc.Get("Str_Int_Completed") : Loc.Get("Str_Int_Pending")
     };
 
     public bool IsActive => Status is DownloadStatus.Downloading or DownloadStatus.Probing or DownloadStatus.Assembling or DownloadStatus.Verifying;
@@ -153,7 +154,7 @@ public sealed partial class DownloadItemViewModel : ObservableObject
         ActiveConnections = Model.ActiveConnections;
         OptimalConnections = Model.OptimalConnections;
         NetworkMode = Model.NetworkMode;
-        ActiveNetworksSummary = string.IsNullOrWhiteSpace(Model.ActiveNetworksSummary) ? "پیش‌فرض" : Model.ActiveNetworksSummary;
+        ActiveNetworksSummary = string.IsNullOrWhiteSpace(Model.ActiveNetworksSummary) ? Loc.Get("Str_Net_DefaultShort") : Model.ActiveNetworksSummary;
         ExpectedSha256 = Model.ExpectedSha256;
         ComputedSha256 = Model.ComputedSha256;
         QueueName = Model.QueueName;
@@ -217,5 +218,18 @@ public sealed partial class DownloadItemViewModel : ObservableObject
         OnPropertyChanged(nameof(CanResume));
         OnPropertyChanged(nameof(CanPause));
         OnPropertyChanged(nameof(IsCompleted));
+    }
+
+    public void RefreshLocalizedProperties()
+    {
+        ActiveNetworksSummary = string.IsNullOrWhiteSpace(Model.ActiveNetworksSummary) ? Loc.Get("Str_Net_DefaultShort") : Model.ActiveNetworksSummary;
+        OnPropertyChanged(nameof(SizeDisplay));
+        OnPropertyChanged(nameof(StatusDisplay));
+        OnPropertyChanged(nameof(StatusBadgeText));
+        OnPropertyChanged(nameof(ConnectionsDisplay));
+        OnPropertyChanged(nameof(CategoryDisplay));
+        OnPropertyChanged(nameof(IntegrityDisplay));
+        foreach (var seg in Segments)
+            seg.RefreshLocalizedProperties();
     }
 }
